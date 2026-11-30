@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { PLANS } from './config.js';
+import { PLANS, activePlan } from './config.js';
 import { HttpError, bad, str, isId, EMAIL_RE } from './util.js';
+import { slugify, validSlug } from './slug.js';
 import { sanitizeFields, sanitizeFormPatch } from './validate.js';
 import { serializeUser, serializeForm, serializeResponse, serializeLog } from './serialize.js';
 
@@ -61,6 +62,29 @@ export async function applySync(prisma, user, body, cfg) {
 const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 5000) : []);
 const asList = (v) => (Array.isArray(v) ? v : []);
 
+async function uniqueOrgSlug(tx, base) {
+  const root = slugify(base) || 'org';
+  let slug = root;
+  let n = 2;
+  while (await tx.user.findUnique({ where: { orgSlug: slug }, select: { id: true } })) {
+    slug = root + '-' + n++;
+  }
+  return slug;
+}
+
+async function uniqueFormSlug(tx, ownerId, name, excludeId = '') {
+  const base = slugify(name) || 'form';
+  let slug = base;
+  let n = 2;
+  while (await tx.form.findFirst({
+    where: { ownerId, slug, id: { not: excludeId } },
+    select: { id: true }
+  })) {
+    slug = base + '-' + n++;
+  }
+  return slug;
+}
+
 async function syncForms(tx, user, ops) {
   const isSuper = user.role === 'super';
   for (const patch of asList(ops.upsert)) {
@@ -69,10 +93,11 @@ async function syncForms(tx, user, ops) {
 
     if (!existing) {
       if (isSuper) throw new HttpError(403, 'Superusers cannot create forms');
-      const plan = PLANS[user.plan || 'starter'];
+      const plan = PLANS[activePlan(user)];
       const owned = await tx.form.count({ where: { ownerId: user.id } });
       if (owned >= plan.forms) throw new HttpError(403, 'Plan limit reached — upgrade to create more forms');
       const data = sanitizeFormPatch(patch);
+      data.slug = await uniqueFormSlug(tx, user.id, data.name || 'Untitled form');
       if (data.published && !(data.fields || []).length) throw bad('Add at least one field before publishing');
       await tx.form.create({ data: { id: patch.id, ownerId: user.id, ...data } });
       continue;
@@ -87,6 +112,9 @@ async function syncForms(tx, user, ops) {
     } else {
       if (existing.ownerId !== user.id) throw new HttpError(403, 'Not your form');
       data = sanitizeFormPatch(patch);
+      if (data.name && data.name !== existing.name) {
+        data.slug = await uniqueFormSlug(tx, existing.ownerId, data.name, existing.id);
+      }
       const fieldCount = (data.fields || existing.fields || []).length;
       if (data.published && fieldCount === 0) throw bad('Add at least one field before publishing');
     }
@@ -113,9 +141,12 @@ async function syncUsers(tx, actor, ops, cfg) {
     if (await tx.user.findUnique({ where: { email } })) throw new HttpError(409, 'That email already exists');
     const id = isId(c.id) && !(await tx.user.findUnique({ where: { id: c.id } })) ? c.id : randomBytes(5).toString('hex');
     const hue = Number.isInteger(c.hue) && c.hue >= 0 && c.hue < 360 ? c.hue : Math.floor(Math.random() * 360);
+    const base = slugify((email.split('@')[0] || name));
+    const orgSlug = await uniqueOrgSlug(tx, validSlug(base) ? base : 'org-' + base);
     await tx.user.create({
       data: {
         id, role: 'admin', name, email, plan: c.plan, status: 'active', hue,
+        orgName: name, orgSlug,
         passwordHash: await bcrypt.hash(cfg.defaultPassword, 10)
       }
     });
@@ -125,7 +156,8 @@ async function syncUsers(tx, actor, ops, cfg) {
     const target = u && (await tx.user.findUnique({ where: { id: u.id } }));
     if (!target || target.role !== 'admin') throw new HttpError(404, 'Admin account not found');
     const data = {};
-    if ('plan' in u) {
+    // Only a superuser may change plans through sync; payments set the plan server-side.
+    if ('plan' in u && actor.role === 'super') {
       if (!PLANS[u.plan]) throw bad('Invalid plan');
       data.plan = u.plan;
     }

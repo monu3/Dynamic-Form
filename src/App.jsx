@@ -1,22 +1,99 @@
-import { useEffect } from 'react';
-import { start } from './legacy/app.js';
+import { useEffect, useLayoutEffect } from 'react';
+import { useApp } from './store/store.js';
+import Login from './components/Login.jsx';
+import Landing from './components/Landing.jsx';
+import Shell from './components/Shell.jsx';
+import Suspended from './components/Suspended.jsx';
+import Drawer from './components/Drawer.jsx';
+import ModalHost from './components/ModalHost.jsx';
+import Toasts from './components/Toasts.jsx';
+import Home from './components/admin/Home.jsx';
+import Forms from './components/admin/Forms.jsx';
+import Responses from './components/admin/Responses.jsx';
+import Plan from './components/admin/Plan.jsx';
+import SuperHome from './components/super/Home.jsx';
+import Admins from './components/super/Admins.jsx';
+import Audit from './components/super/Audit.jsx';
+import Log from './components/super/Log.jsx';
+import Builder from './components/builder/Builder.jsx';
+import Fill from './components/fill/Fill.jsx';
 
-/*
-  The Formwright UI (login, dashboard, builder, responses, plans, superuser room and the
-  public form page) is the demo's own code, mounted here unchanged. It talks to the Express
-  API for everything (auth, data, plan limits). These three containers are the mount points
-  the UI renders into.
-*/
 export default function App() {
+  const app = useApp();
+  const state = app.state;
+
   useEffect(() => {
-    start();
+    app.boot();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useLayoutEffect(() => {
+    document.body.dataset.role = state.user ? state.user.role : 'admin';
+  }, [state.user]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        app.closeModal();
+        app.closeDrawer();
+      }
+    };
+    const onHide = () => app.flushOnHide();
+    addEventListener('keydown', onKey);
+    addEventListener('pagehide', onHide);
+    const iv = setInterval(() => app.refreshRemote(), 20000);
+    return () => {
+      removeEventListener('keydown', onKey);
+      removeEventListener('pagehide', onHide);
+      clearInterval(iv);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  let content = null;
+  if (state.booted) {
+    if (!state.user && state.view === 'landing') {
+      content = <Landing />;
+    } else if ((!state.user && state.view !== 'fill') || state.view === 'login') {
+      content = <Login />;
+    } else if (state.view === 'fill') {
+      content = app.curFill() ? <Fill /> : <Login />;
+    } else if (state.view === 'suspended') {
+      content = <Suspended />;
+    } else {
+      const sup = state.user.role === 'super';
+      let view = state.view;
+      if (view === 'builder' && !app.curForm()) view = sup ? 'audit' : 'forms';
+
+      let child;
+      if (view === 'builder') {
+        child = <Builder />;
+      } else {
+        const views = sup
+          ? {
+              superhome: <SuperHome />,
+              admins: <Admins />,
+              audit: <Audit />,
+              log: <Log />
+            }
+          : {
+              home: <Home />,
+              forms: <Forms />,
+              responses: <Responses />,
+              plan: <Plan />
+            };
+        child = views[view] || views[sup ? 'superhome' : 'home'];
+      }
+      content = <Shell view={view}>{child}</Shell>;
+    }
+  }
 
   return (
     <>
-      <div id="app"></div>
-      <div className="dr" id="drawer" hidden></div>
-      <div id="toasts"></div>
+      <div id="app">{content}</div>
+      <Drawer />
+      <ModalHost />
+      <Toasts />
     </>
   );
 }

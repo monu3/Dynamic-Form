@@ -1,5 +1,8 @@
 import { FIELD_TYPES, OPTION_TYPES, LAYOUT_TYPES } from './config.js';
 import { bad, str, EMAIL_RE } from './util.js';
+import { isCloudinaryUrl } from './uploads.js';
+
+const PNG_DATA_URL = new RegExp('^data:image/png;base64,[A-Za-z0-9+/=]+$');
 
 /* ---------- form definitions (builder side) ---------- */
 
@@ -28,6 +31,20 @@ export function sanitizeFields(arr) {
   });
 }
 
+function sanitizeTheme(t) {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return {};
+  const out = {};
+  if (typeof t.background === 'string' && t.background) {
+    if (!isCloudinaryUrl(t.background)) throw bad('Background must be an uploaded image');
+    out.background = str(t.background, 600);
+  }
+  if (typeof t.overlay === 'number' && t.overlay >= 0 && t.overlay <= 80) {
+    out.overlay = Math.round(t.overlay);
+  }
+  if (['card', 'wide', 'boxed'].includes(t.layout)) out.layout = t.layout;
+  return out;
+}
+
 // Whitelists and clamps the properties an owner may set on a form.
 export function sanitizeFormPatch(p) {
   const out = {};
@@ -41,6 +58,7 @@ export function sanitizeFormPatch(p) {
   if ('published' in p) out.published = !!p.published;
   if ('collecting' in p) out.collecting = !!p.collecting;
   if ('fields' in p) out.fields = sanitizeFields(p.fields);
+  if ('theme' in p) out.theme = sanitizeTheme(p.theme);
   return out;
 }
 
@@ -79,10 +97,14 @@ function check(fd, v) {
       return Number.isInteger(n) && n >= 0 && n <= 10 ? '' : 'Invalid value.';
     }
     case 'signature':
-      return typeof v === 'string' && v.length <= 600000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v)
+      return typeof v === 'string' && v.length <= 600000 &&
+        (isCloudinaryUrl(v) || /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v))
         ? '' : 'Invalid signature.';
     case 'file':
-      return v && typeof v === 'object' && typeof v.name === 'string' && Number.isFinite(v.size) ? '' : 'Invalid file.';
+      return v && typeof v === 'object' && !Array.isArray(v) && typeof v.name === 'string' &&
+        Number.isFinite(v.size) &&
+        (v.url === undefined || (typeof v.url === 'string' && isCloudinaryUrl(v.url)))
+        ? '' : 'Invalid file.';
     case 'address':
       return v && typeof v === 'object' && !Array.isArray(v) ? '' : 'Invalid address.';
     case 'color':
@@ -106,7 +128,7 @@ export function validateAnswers(fields, raw) {
   for (const fd of fields) {
     if (LAYOUT_TYPES.includes(fd.type)) continue;
     const v = raw[fd.id];
-    const empty = fd.type === 'file' ? false
+    const empty = fd.type === 'file' ? !(v && typeof v === 'object' && (v.url || v.name))
       : fd.type === 'toggle' ? v !== 'true'
       : Array.isArray(v) ? !v.length
       : v === '' || v == null;
@@ -121,7 +143,13 @@ export function validateAnswers(fields, raw) {
         street: str(v.street, 200), city: str(v.city, 200), zip: str(v.zip, 200), country: str(v.country, 200)
       };
     } else if (fd.type === 'file') {
-      out[fd.id] = { name: str(v.name, 200), size: v.size };
+      out[fd.id] = {
+        name: str(v.name, 200),
+        size: Number.isFinite(v.size) ? v.size : 0,
+        ...(typeof v.url === 'string' && isCloudinaryUrl(v.url) ? { url: v.url.slice(0, 1000) } : {}),
+        ...(typeof v.publicId === 'string' ? { publicId: str(v.publicId, 300) } : {}),
+        ...(typeof v.resourceType === 'string' ? { resourceType: str(v.resourceType, 20) } : {})
+      };
     } else {
       out[fd.id] = v;
     }
