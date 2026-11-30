@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id
+  role         String   @default("admin") // "super" | "admin"
+  name         String
+  email        String   @unique
+  passwordHash String
+  plan         String? // "starter" | "pro" | "scale" (null for the superuser)
+  status       String   @default("active") // "active" | "suspended"
+  hue          Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  forms Form[]
+
+  @@map("users")
+}
+
+model Form {
+  id         String   @id
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name       String
+  desc       String   @default("")
+  accent     String   @default("#FF4E1F")
+  published  Boolean  @default(false)
+  collecting Boolean  @default(false)
+  submitNote String   @default("")
+  fields     Json     @default("[]") // array of field objects, exactly as the builder edits them
+  createdAt  DateTime @default(now())
+
+  responses Response[]
+
+  @@index([ownerId])
+  @@map("forms")
+}
+
+model Response {
+  id     String   @id @default(cuid())
+  formId String
+  form   Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  ts     DateTime @default(now())
+  source String   @default("link") // "link" | "qr"
+  data   Json
+
+  @@index([formId, ts])
+  @@map("responses")
+}
+
+model Log {
+  id      Int      @id @default(autoincrement())
+  ts      DateTime @default(now())
+  text    String
+  actorId String?
+
+  @@index([ts])
+  @@map("logs")
+}
