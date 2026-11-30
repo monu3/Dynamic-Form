@@ -1,5 +1,5 @@
 import { useApp } from '../../store/store.js';
-import { PLANS } from '../../lib/plans.js';
+import { PLANS, money } from '../../lib/plans.js';
 import { ini } from '../../lib/helpers.js';
 import { Icon } from '../../lib/icons.jsx';
 
@@ -78,7 +78,7 @@ export default function Admins() {
                       )}
                     </td>
                     <td className="mono" style={{ fontSize: 12.5 }}>
-                      {p.price ? '$' + p.price : '—'}
+                      {p.price ? money(p.price) : '—'}
                     </td>
                     <td className="mono" style={{ fontSize: 12.5 }}>
                       {app.respTotal(a.id)}

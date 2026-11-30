@@ -8,19 +8,42 @@ datasource db {
 }
 
 model User {
-  id           String   @id
-  role         String   @default("admin") // "super" | "admin"
-  name         String
-  email        String   @unique
-  passwordHash String
-  plan         String? // "starter" | "pro" | "scale" (null for the superuser)
-  status       String   @default("active") // "active" | "suspended"
-  hue          Int      @default(0)
-  createdAt    DateTime @default(now())
+  id              String    @id
+  role            String    @default("admin") // "super" | "admin"
+  name            String
+  email           String    @unique
+  passwordHash    String
+  plan            String? // "starter" | "pro" | "scale" | "business" (null for the superuser)
+  planExpiresAt   DateTime?
+  orgName         String?
+  orgSlug         String?   @unique // first segment of the public form URL
+  phone           String?
+  termsVersion    String?
+  termsAcceptedAt DateTime?
+  status          String    @default("active") // "active" | "suspended"
+  hue             Int       @default(0)
+  createdAt       DateTime  @default(now())
 
-  forms Form[]
+  forms  Form[]
+  orders Order[]
 
   @@map("users")
+}
+
+model Order {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan            String
+  amountPaisa     Int
+  transactionUuid String    @unique
+  status          String    @default("pending") // "pending" | "paid" | "failed" | "canceled"
+  refId           String?
+  createdAt       DateTime  @default(now())
+  paidAt          DateTime?
+
+  @@index([userId, createdAt])
+  @@map("orders")
 }
 
 model Form {
@@ -28,16 +51,19 @@ model Form {
   ownerId    String
   owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   name       String
+  slug       String? // second segment of the public form URL
   desc       String   @default("")
   accent     String   @default("#FF4E1F")
   published  Boolean  @default(false)
   collecting Boolean  @default(false)
   submitNote String   @default("")
   fields     Json     @default("[]") // array of field objects, exactly as the builder edits them
+  theme      Json     @default("{}") // background image, overlay and layout
   createdAt  DateTime @default(now())
 
   responses Response[]
 
+  @@unique([ownerId, slug])
   @@index([ownerId])
   @@map("forms")
 }

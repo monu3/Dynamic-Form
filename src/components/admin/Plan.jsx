@@ -1,5 +1,6 @@
 import { useApp } from '../../store/store.js';
-import { PLANS } from '../../lib/plans.js';
+import { PLANS, money } from '../../lib/plans.js';
+import { API } from '../../lib/api.js';
 import { Icon } from '../../lib/icons.jsx';
 
 export default function Plan() {
@@ -11,6 +12,26 @@ export default function Plan() {
   const nt = app.respTotal(u.id);
   const nm = app.monthCount(u.id);
   const pct = (a, b) => Math.min(100, Math.round((a / b) * 100));
+
+  const pay = async (plan) => {
+    try {
+      const { formUrl, fields } = await API.esewaStart(plan);
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = formUrl;
+      Object.entries(fields).forEach(([name, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      form.submit();
+    } catch (e) {
+      app.toast(e.message || 'Could not start payment', 'err');
+    }
+  };
 
   return (
     <>
@@ -40,8 +61,14 @@ export default function Plan() {
           </span>
           <div style={{ font: "800 34px 'Bricolage Grotesque'", margin: '10px 0 2px' }}>{p.name}</div>
           <div className="mono" style={{ fontSize: 12, color: 'var(--mut)' }}>
-            {p.price ? '$' + p.price + ' / MONTH' : 'FREE FOREVER'} · {p.blurb.toUpperCase()}
+            {p.price ? money(p.price) + ' / MONTH' : 'FREE FOREVER'} · {p.blurb.toUpperCase()}
           </div>
+          {u.planExpiresAt ? (
+            <div className="mono" style={{ fontSize: 11, color: 'var(--mut)', marginTop: 6 }}>
+              {u.planExpiresAt > Date.now() ? 'RENEWS ' : 'EXPIRED '}
+              {new Date(u.planExpiresAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+            </div>
+          ) : null}
           <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 9, fontSize: 13.5 }}>
             {[
               ['qr', 'QR code delivery'],
@@ -82,13 +109,13 @@ export default function Plan() {
       </div>
 
       <div className="plans">
-        {['starter', 'pro', 'scale'].map((k) => {
+        {Object.keys(PLANS).map((k) => {
           const q = PLANS[k];
           return (
             <div className={'plan ' + (k === u.plan ? 'cur' : '') + (k === 'pro' ? ' hot' : '')} key={k}>
               <div className="pn">{q.name}</div>
               <div className="pp">
-                {q.price ? '$' + q.price : 'Free'}
+                {money(q.price)}
                 <small>{q.price ? ' /MO' : ' FOREVER'}</small>
               </div>
               <ul>
@@ -113,12 +140,27 @@ export default function Plan() {
                 ))}
               </ul>
               {k === u.plan ? (
-                <span
-                  className="bdg"
-                  style={{ color: 'var(--ink)', borderColor: 'var(--ink)', alignSelf: 'flex-start' }}
+                <div className="row" style={{ gap: 8, alignSelf: 'flex-start', flexWrap: 'wrap' }}>
+                  <span
+                    className="bdg"
+                    style={{ color: 'var(--ink)', borderColor: 'var(--ink)' }}
+                  >
+                    You are here
+                  </span>
+                  {q.price ? (
+                    <button className="btn btn-dark sm" onClick={() => pay(k)}>
+                      Renew 30 days
+                    </button>
+                  ) : null}
+                </div>
+              ) : q.price ? (
+                <button
+                  className="btn btn-dark sm"
+                  style={{ alignSelf: 'flex-start' }}
+                  onClick={() => pay(k)}
                 >
-                  You are here
-                </span>
+                  Pay with eSewa
+                </button>
               ) : (
                 <button
                   className="btn btn-ghost sm"

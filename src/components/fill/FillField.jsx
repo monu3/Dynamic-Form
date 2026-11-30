@@ -287,7 +287,7 @@ export default function FillField({ fd, value, onChange, error, shake, formId })
       ctrl =
         fd.type === 'currency' ? (
           <div className="curbox">
-            <span className="curp">{fd.prefix || '$'}</span>
+            <span className="curp">{fd.prefix || 'Rs '}</span>
             {input}
           </div>
         ) : (

@@ -5,6 +5,7 @@ import ShareModal from './modals/ShareModal.jsx';
 import UpgradeGate from './modals/UpgradeGate.jsx';
 import PlanRequestModal from './modals/PlanRequestModal.jsx';
 import AddAdminModal from './modals/AddAdminModal.jsx';
+import TemplatesModal from './modals/TemplatesModal.jsx';
 
 function renderModal(current, close) {
   switch (current.type) {
@@ -18,6 +19,8 @@ function renderModal(current, close) {
       return <PlanRequestModal props={current.props} close={close} />;
     case 'addAdmin':
       return <AddAdminModal close={close} />;
+    case 'templates':
+      return <TemplatesModal close={close} />;
     default:
       return null;
   }

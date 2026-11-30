@@ -31,6 +31,20 @@ export function sanitizeFields(arr) {
   });
 }
 
+function sanitizeTheme(t) {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return {};
+  const out = {};
+  if (typeof t.background === 'string' && t.background) {
+    if (!isCloudinaryUrl(t.background)) throw bad('Background must be an uploaded image');
+    out.background = str(t.background, 600);
+  }
+  if (typeof t.overlay === 'number' && t.overlay >= 0 && t.overlay <= 80) {
+    out.overlay = Math.round(t.overlay);
+  }
+  if (['card', 'wide', 'boxed'].includes(t.layout)) out.layout = t.layout;
+  return out;
+}
+
 // Whitelists and clamps the properties an owner may set on a form.
 export function sanitizeFormPatch(p) {
   const out = {};
@@ -44,6 +58,7 @@ export function sanitizeFormPatch(p) {
   if ('published' in p) out.published = !!p.published;
   if ('collecting' in p) out.collecting = !!p.collecting;
   if ('fields' in p) out.fields = sanitizeFields(p.fields);
+  if ('theme' in p) out.theme = sanitizeTheme(p.theme);
   return out;
 }
 

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { PLANS } from './config.js';
+import { PLANS, activePlan } from './config.js';
 import { HttpError, bad, ah, isId, rateLimit } from './util.js';
 import { validateAnswers } from './validate.js';
 import { serializeForm, serializeResponse } from './serialize.js';
@@ -8,15 +8,28 @@ import { monthCount } from './data.js';
 export function publicRouter(prisma, optionalAuth) {
   const r = Router();
 
-  // The respondent-facing form (no login needed)
-  r.get('/forms/:id', rateLimit(120, 60_000), ah(async (req, res) => {
-    if (!isId(req.params.id)) throw new HttpError(404, 'Form not found');
-    const form = await prisma.form.findUnique({ where: { id: req.params.id } });
-    if (!form) throw new HttpError(404, 'Form not found');
+  const byId = async (id) => {
+    if (!isId(id)) return {};
+    const form = await prisma.form.findUnique({ where: { id } });
+    if (!form) return {};
     const owner = await prisma.user.findUnique({ where: { id: form.ownerId } });
-    if (!owner) throw new HttpError(404, 'Form not found');
+    return owner ? { form, owner } : {};
+  };
 
-    const suspended = owner.status === 'suspended';
+  // /<organization>/<form> — the shareable URL.
+  const bySlug = async (org, slug) => {
+    const owner = await prisma.user.findUnique({ where: { orgSlug: org } });
+    if (!owner) return {};
+    const form = await prisma.form.findUnique({
+      where: { ownerId_slug: { ownerId: owner.id, slug } }
+    });
+    return form ? { form, owner } : {};
+  };
+
+  const showForm = async (req, res, found) => {
+    const { form, owner } = found;
+    if (!form || !owner) throw new HttpError(404, 'Form not found');
+
     const out = serializeForm(form);
     if (!form.published) {
       // drafts reveal nothing to the public
@@ -24,21 +37,25 @@ export function publicRouter(prisma, optionalAuth) {
       out.desc = '';
       out.submitNote = '';
     }
-    if (suspended) out.collecting = false;
+    if (owner.status === 'suspended') out.collecting = false;
     res.json({
       form: out,
-      owner: { id: owner.id, name: owner.name, plan: owner.plan || 'starter', role: owner.role, status: owner.status },
+      owner: {
+        id: owner.id,
+        name: owner.orgName || owner.name,
+        orgName: owner.orgName || owner.name,
+        orgSlug: owner.orgSlug,
+        plan: activePlan(owner),
+        role: owner.role,
+        status: owner.status
+      },
       monthCount: await monthCount(prisma, owner.id)
     });
-  }));
+  };
 
-  // Submit a response
-  r.post('/forms/:id/responses', rateLimit(30, 60_000), optionalAuth, ah(async (req, res) => {
-    if (!isId(req.params.id)) throw new HttpError(404, 'Form not found');
-    const form = await prisma.form.findUnique({ where: { id: req.params.id } });
-    if (!form) throw new HttpError(404, 'Form not found');
-    const owner = await prisma.user.findUnique({ where: { id: form.ownerId } });
-    if (!owner) throw new HttpError(404, 'Form not found');
+  const submit = async (req, res, found) => {
+    const { form, owner } = found;
+    if (!form || !owner) throw new HttpError(404, 'Form not found');
 
     // the owner (or a superuser) may submit from the builder's preview, even on a draft
     const viewer = req.user;
@@ -48,7 +65,7 @@ export function publicRouter(prisma, optionalAuth) {
       if (!form.collecting || owner.status === 'suspended') throw new HttpError(403, 'This form is paused');
     }
 
-    const plan = PLANS[owner.plan || 'starter'];
+    const plan = PLANS[activePlan(owner)];
     if ((await monthCount(prisma, owner.id)) >= plan.resp) throw new HttpError(403, 'Response limit reached');
 
     const fields = Array.isArray(form.fields) ? form.fields : [];
@@ -60,6 +77,22 @@ export function publicRouter(prisma, optionalAuth) {
       data: { text: 'a respondent submitted “' + form.name + '” ' + (source === 'qr' ? 'via QR' : 'via link'), actorId: owner.id }
     });
     res.status(201).json({ response: serializeResponse(row) });
+  };
+
+  // Legacy ID links still work.
+  r.get('/forms/:id', rateLimit(120, 60_000), ah(async (req, res) => {
+    await showForm(req, res, await byId(req.params.id));
+  }));
+  r.post('/forms/:id/responses', rateLimit(30, 60_000), optionalAuth, ah(async (req, res) => {
+    await submit(req, res, await byId(req.params.id));
+  }));
+
+  // Preferred public links: /api/public/org/:org/forms/:slug
+  r.get('/org/:org/forms/:slug', rateLimit(120, 60_000), ah(async (req, res) => {
+    await showForm(req, res, await bySlug(req.params.org, req.params.slug));
+  }));
+  r.post('/org/:org/forms/:slug/responses', rateLimit(30, 60_000), optionalAuth, ah(async (req, res) => {
+    await submit(req, res, await bySlug(req.params.org, req.params.slug));
   }));
 
   return r;

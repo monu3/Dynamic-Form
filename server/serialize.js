@@ -1,3 +1,5 @@
+import { activePlan } from './config.js';
+
 // Shapes DB rows into exactly what the UI expects (timestamps as epoch milliseconds).
 export const serializeUser = (u) => {
   const o = {
@@ -5,11 +7,16 @@ export const serializeUser = (u) => {
     role: u.role,
     name: u.name,
     email: u.email,
+    orgName: u.orgName || u.name,
+    orgSlug: u.orgSlug || '',
+    phone: u.phone || '',
     status: u.status,
     hue: u.hue,
     createdAt: u.createdAt.getTime()
   };
-  if (u.plan) o.plan = u.plan;
+  if (u.role !== 'super') o.plan = activePlan(u);
+  if (u.planExpiresAt) o.planExpiresAt = u.planExpiresAt.getTime();
+  if (u.termsVersion) o.termsVersion = u.termsVersion;
   return o;
 };
 
@@ -17,13 +24,15 @@ export const serializeForm = (f) => ({
   id: f.id,
   ownerId: f.ownerId,
   name: f.name,
+  slug: f.slug || '',
   desc: f.desc,
   accent: f.accent,
   published: f.published,
   collecting: f.collecting,
   createdAt: f.createdAt.getTime(),
   submitNote: f.submitNote,
-  fields: Array.isArray(f.fields) ? f.fields : []
+  fields: Array.isArray(f.fields) ? f.fields : [],
+  theme: f.theme && typeof f.theme === 'object' ? f.theme : {}
 });
 
 export const serializeResponse = (r) => ({

@@ -2,10 +2,13 @@ import { id } from './helpers.js';
 
 /* ================= PLANS / FIELD TYPES ================= */
 export const PLANS = {
-  starter: { name: 'Starter', price: 0, forms: 3, resp: 50, qr: false, themes: false, api: false, blurb: 'Kick the tires' },
-  pro: { name: 'Pro', price: 24, forms: 25, resp: 2000, qr: true, themes: true, api: false, blurb: 'For growing teams' },
-  scale: { name: 'Scale', price: 79, forms: 999999, resp: 25000, qr: true, themes: true, api: true, blurb: 'Unleashed' }
+  starter: { name: 'Starter', price: 0, forms: 3, resp: 50, qr: false, themes: false, api: false, blurb: 'Free to start' },
+  pro: { name: 'Pro', price: 499, forms: 25, resp: 2000, qr: true, themes: true, api: false, blurb: 'For growing teams' },
+  scale: { name: 'Scale', price: 999, forms: 999999, resp: 25000, qr: true, themes: true, api: true, blurb: 'For busy practices' },
+  business: { name: 'Business', price: 2499, forms: 999999, resp: 100000, qr: true, themes: true, api: true, blurb: 'Unleashed' }
 };
+
+export const money = (n) => (n ? 'Rs ' + n.toLocaleString('en-NP') : 'Free');
 
 export const THEMES = ['#FF4E1F', '#2B50FF', '#0E8A5F', '#C77800'];
 
@@ -15,7 +18,7 @@ export const FT = {
   email: { n: 'Email', ic: 'mail', cat: 'basics', ph: 'name@example.com' },
   phone: { n: 'Phone', ic: 'phone', cat: 'basics', ph: '+1 555 010 2304' },
   number: { n: 'Number', ic: 'num', cat: 'basics', min: true },
-  currency: { n: 'Currency', ic: 'cur', cat: 'basics', min: true, prefix: '$' },
+  currency: { n: 'Currency', ic: 'cur', cat: 'basics', min: true, prefix: 'Rs ' },
   password: { n: 'Password', ic: 'lock', cat: 'basics' },
   url: { n: 'Website / URL', ic: 'link', cat: 'basics', ph: 'https://…' },
   search: { n: 'Search', ic: 'search', cat: 'basics', ph: 'Search…' },

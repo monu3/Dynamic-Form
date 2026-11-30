@@ -2,12 +2,14 @@ import { useSyncExternalStore } from 'react';
 import { API, EMPTY_DB } from '../lib/api.js';
 import { PLANS, THEMES, newField, monthKey } from '../lib/plans.js';
 import { id } from '../lib/helpers.js';
+import { slugify, validSlug } from '../lib/slug.js';
 
 /* ================= STATE / QUERIES ================= */
 const state = {
   booted: false,
   user: null,
   view: 'login',
+  authMode: 'login',
   tabRole: 'admin',
   bForm: null,
   sel: null,
@@ -57,12 +59,14 @@ const curMonthCount = (oid) => (state.pub ? state.pub.monthCount : monthCount(oi
 
 const formView = (f) => ({
   name: f.name,
+  slug: f.slug || '',
   desc: f.desc || '',
   accent: f.accent,
   published: !!f.published,
   collecting: !!f.collecting,
   submitNote: f.submitNote || '',
-  fields: JSON.stringify(f.fields || [])
+  fields: JSON.stringify(f.fields || []),
+  theme: JSON.stringify(f.theme || {})
 });
 
 function takeSnapshot() {
@@ -99,14 +103,15 @@ function diffOps() {
         published: cur.published,
         collecting: cur.collecting,
         submitNote: cur.submitNote,
-        fields: f.fields
+        fields: f.fields,
+        theme: f.theme || {}
       });
       SNAP.forms[f.id] = cur;
       return;
     }
     const patch = {};
     Object.keys(cur).forEach((k) => {
-      if (cur[k] !== old[k]) patch[k] = k === 'fields' ? f.fields : cur[k];
+      if (cur[k] !== old[k]) patch[k] = k === 'fields' ? f.fields : k === 'theme' ? f.theme || {} : cur[k];
     });
     if (Object.keys(patch).length) {
       patch.id = f.id;
@@ -306,6 +311,11 @@ function go(v) {
   window.scrollTo(0, 0);
 }
 
+function openAuth(mode = 'login') {
+  state.authMode = mode === 'register' ? 'register' : 'login';
+  go('login');
+}
+
 function curForm() {
   return state.db.forms.find((f) => f.id === state.bForm);
 }
@@ -378,6 +388,7 @@ function logout() {
       .finally(() => {
         state.user = null;
         state.view = 'login';
+        state.authMode = 'login';
         state.bForm = null;
         state.sel = null;
         state.db = EMPTY_DB();
@@ -397,6 +408,11 @@ async function boot() {
       await openPublic(m[1]);
       return;
     }
+    const orgForm = location.pathname.match(/^\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)\/?$/);
+    if (orgForm && validSlug(orgForm[1])) {
+      await openPublicBySlug(orgForm[1], orgForm[2]);
+      return;
+    }
     try {
       const { user } = await API.req('GET', '/api/auth/me');
       if (user.status === 'suspended') {
@@ -408,9 +424,19 @@ async function boot() {
       state.user = state.db.users.find((x) => x.id === user.id) || user;
       state.view = user.role === 'super' ? 'superhome' : 'home';
       state.tabRole = user.role;
+      const payment = new URLSearchParams(location.search).get('payment');
+      if (payment) {
+        state.view = 'plan';
+        toast(
+          payment === 'success' ? 'Payment received — your plan is active.' :
+          payment === 'pending' ? 'Payment is being confirmed.' : 'Payment was not completed.',
+          payment === 'success' ? 'ok' : 'err'
+        );
+        history.replaceState(null, '', location.pathname);
+      }
     } catch (e) {
       state.user = null;
-      state.view = 'login';
+      state.view = location.pathname === '/login' ? 'login' : 'landing';
     }
   } finally {
     state.booted = true;
@@ -418,10 +444,10 @@ async function boot() {
   }
 }
 
-async function openPublic(fid) {
+async function loadPublic(url) {
   try {
-    const j = await API.req('GET', '/api/public/forms/' + encodeURIComponent(fid));
-    state.pub = { monthCount: j.monthCount };
+    const j = await API.req('GET', url);
+    state.pub = { monthCount: j.monthCount, orgName: j.owner.orgName };
     state.db = { users: [j.owner], forms: [j.form], responses: [], log: [] };
     SNAP = null;
     state.user = null;
@@ -438,6 +464,14 @@ async function openPublic(fid) {
   }
 }
 
+async function openPublic(fid) {
+  return loadPublic('/api/public/forms/' + encodeURIComponent(fid));
+}
+
+async function openPublicBySlug(org, slug) {
+  return loadPublic('/api/public/org/' + encodeURIComponent(org) + '/forms/' + encodeURIComponent(slug));
+}
+
 /* ================= FORMS ================= */
 function newForm() {
   const u = state.user;
@@ -451,13 +485,15 @@ function newForm() {
     id: 'fw' + id().slice(0, 6),
     ownerId: u.id,
     name: 'Untitled form',
+    slug: 'untitled-form',
     desc: '',
     accent: THEMES[n % THEMES.length],
     published: false,
     collecting: false,
     createdAt: Date.now(),
     submitNote: '',
-    fields: []
+    fields: [],
+    theme: {}
   };
   state.db.forms.unshift(f);
   logAct('created form “Untitled form”');
@@ -466,11 +502,43 @@ function newForm() {
   go('builder');
 }
 
+function newFormFromTemplate(t) {
+  const u = state.user;
+  const p = PLANS[u.plan];
+  const n = state.db.forms.filter((f) => f.ownerId === u.id).length;
+  if (n >= p.forms) {
+    openUpgradeGate();
+    return;
+  }
+  const f = {
+    id: 'fw' + id().slice(0, 6),
+    ownerId: u.id,
+    name: t.name,
+    slug: slugify(t.name) || 'form',
+    desc: t.desc || '',
+    accent: t.accent || THEMES[n % THEMES.length],
+    published: false,
+    collecting: false,
+    createdAt: Date.now(),
+    submitNote: t.submitNote || '',
+    fields: (t.fields || []).map((fd) => ({ ...fd, id: id() })),
+    theme: t.theme || {}
+  };
+  state.db.forms.unshift(f);
+  logAct('created form “' + f.name + '” from a template');
+  save();
+  state.bForm = f.id;
+  state.sel = null;
+  go('builder');
+  toast('Template ready — make it yours');
+}
+
 function duplicateForm(fid) {
   const f = state.db.forms.find((x) => x.id === fid);
   const nf = JSON.parse(JSON.stringify(f));
   nf.id = 'fw' + id().slice(0, 6);
   nf.name = f.name + ' (copy)';
+  nf.slug = slugify(nf.name);
   nf.published = false;
   nf.collecting = false;
   nf.createdAt = Date.now();
@@ -524,6 +592,7 @@ function setFormName(name) {
   const f = curForm();
   if (!f) return;
   f.name = name;
+  f.slug = slugify(name) || 'form';
   save();
   emit();
 }
@@ -532,6 +601,14 @@ function updateFormProp(k, v) {
   const f = curForm();
   if (!f) return;
   f[k] = v;
+  save();
+  emit();
+}
+
+function setFormTheme(patch) {
+  const f = curForm();
+  if (!f) return;
+  f.theme = { ...(f.theme || {}), ...patch };
   save();
   emit();
 }
@@ -871,10 +948,12 @@ export const store = {
   state,
   emit,
   go,
+  openAuth,
   login,
   logout,
   boot,
   openPublic,
+  openPublicBySlug,
   refreshRemote,
   flushOnHide,
   flush,
@@ -894,12 +973,14 @@ export const store = {
   curMonthCount,
   ensureBuilder,
   newForm,
+  newFormFromTemplate,
   duplicateForm,
   deleteForm,
   togglePublishForm,
   toggleAuditForm,
   setFormName,
   updateFormProp,
+  setFormTheme,
   setAccent,
   toggleBuilderPublish,
   togglePropsCollecting,

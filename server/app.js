@@ -7,6 +7,8 @@ import { publicRouter } from './public.js';
 import { bootstrap, applySync } from './data.js';
 import { ah, rateLimit, HttpError, isId } from './util.js';
 import { uploadToCloudinary, buildUploadFolder } from './uploads.js';
+import { createCheckout, decodeCallback, checkStatus, fulfillOrder, esewaHelpers } from './esewa.js';
+import { termsDocument } from './terms.js';
 
 export function createApp(prisma, cfg, { distDir } = {}) {
   const app = express();
@@ -52,7 +54,31 @@ export function createApp(prisma, cfg, { distDir } = {}) {
 
   const { router: authRouter, optionalAuth, requireAuth, requireActive } = authKit(prisma, cfg);
 
+  // eSewa ePay v2: a signed checkout form is returned for the browser to post.
+  app.get('/api/esewa/start', requireAuth, requireActive, ah(async (req, res) => {
+    const checkout = await createCheckout(prisma, cfg, req.user.id, String(req.query.plan || ''));
+    res.json(checkout);
+  }));
+
+  app.get('/api/esewa/success', ah(async (req, res) => {
+    const payload = decodeCallback(cfg, req.query.data);
+    if (!payload) return res.redirect('/?payment=failed');
+    const order = await prisma.order.findUnique({ where: { transactionUuid: payload.transaction_uuid } });
+    const paidPaisa = Math.round(Number(String(payload.total_amount).replace(/,/g, '')) * 100);
+    if (!order || paidPaisa !== order.amountPaisa) return res.redirect('/?payment=failed');
+    // The server-to-server status check is the source of truth, not the redirect.
+    const status = await checkStatus(cfg, order.transactionUuid, esewaHelpers.rupees(order.amountPaisa));
+    if (status && status.status === 'COMPLETE') {
+      await fulfillOrder(prisma, order, status.ref_id || payload.transaction_code);
+      return res.redirect('/?payment=success&plan=' + encodeURIComponent(order.plan));
+    }
+    res.redirect('/?payment=pending');
+  }));
+
+  app.get('/api/esewa/failure', (_req, res) => res.redirect('/?payment=failed'));
+
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  app.get('/api/terms', (_req, res) => res.json(termsDocument));
   app.use('/api/auth', authRouter);
   app.use('/api/public', publicRouter(prisma, optionalAuth));
 

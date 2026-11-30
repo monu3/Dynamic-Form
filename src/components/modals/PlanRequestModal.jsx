@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../store/store.js';
-import { PLANS } from '../../lib/plans.js';
+import { PLANS, money } from '../../lib/plans.js';
 import { Icon } from '../../lib/icons.jsx';
 
 export default function PlanRequestModal({ props, close }) {
@@ -25,9 +25,10 @@ export default function PlanRequestModal({ props, close }) {
         <div className="pf">
           <span className="lbl">Desired plan</span>
           <select className="inp" value={plan} onChange={(e) => setPlan(e.target.value)}>
-            {['starter', 'pro', 'scale'].map((k) => (
+            {Object.keys(PLANS).map((k) => (
               <option key={k} value={k}>
-                {PLANS[k].name} — {PLANS[k].price ? '$' + PLANS[k].price + '/mo' : 'Free'}
+                {PLANS[k].name} — {money(PLANS[k].price)}
+                {PLANS[k].price ? '/mo' : ''}
               </option>
             ))}
           </select>

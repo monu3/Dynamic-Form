@@ -15,7 +15,7 @@ export default function FieldPreview({ fd }) {
     case 'number':
       return line((fd.min != null ? fd.min + ' – ' : '') + '0');
     case 'currency':
-      return line((fd.prefix || '$') + '0.00');
+      return line((fd.prefix || 'Rs ') + '0.00');
     case 'date':
       return line('mm/dd/yyyy');
     case 'time':

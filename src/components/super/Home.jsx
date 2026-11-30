@@ -1,5 +1,5 @@
 import { useApp } from '../../store/store.js';
-import { PLANS } from '../../lib/plans.js';
+import { PLANS, money } from '../../lib/plans.js';
 import { monthKey } from '../../lib/plans.js';
 import { Icon } from '../../lib/icons.jsx';
 import Spark from '../common/Spark.jsx';
@@ -36,7 +36,7 @@ export default function SuperHome() {
       <div className="strip">
         <div className="st lead">
           <div className="l">Monthly recurring revenue</div>
-          <div className="v">${mrr}</div>
+          <div className="v">{money(mrr)}</div>
           <div className="d">{act.length} ACTIVE SEATS (INCL. FREE)</div>
         </div>
         <div className="st">

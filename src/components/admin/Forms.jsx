@@ -98,15 +98,20 @@ export default function Forms() {
           </div>
           <h1 className="disph">Your forms</h1>
         </div>
-        {full ? (
-          <button className="btn" onClick={() => app.openUpgradeGate()}>
-            <Icon name="lock" /> Plan limit — upgrade
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn" onClick={() => app.openModal('templates')}>
+            <Icon name="doc" /> Templates
           </button>
-        ) : (
-          <button className="btn btn-dark" onClick={() => app.newForm()}>
-            <Icon name="plus" /> New form
-          </button>
-        )}
+          {full ? (
+            <button className="btn" onClick={() => app.openUpgradeGate()}>
+              <Icon name="lock" /> Plan limit — upgrade
+            </button>
+          ) : (
+            <button className="btn btn-dark" onClick={() => app.newForm()}>
+              <Icon name="plus" /> New form
+            </button>
+          )}
+        </div>
       </div>
       {forms.length ? (
         <div className="fgrid" style={{ marginTop: 18 }}>

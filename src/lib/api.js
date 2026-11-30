@@ -18,6 +18,12 @@ export const API = {
     }
     return j;
   },
+  esewaStart(plan) {
+    return API.req('GET', '/api/esewa/start?plan=' + encodeURIComponent(plan));
+  },
+  register(payload) {
+    return API.req('POST', '/api/auth/register', payload);
+  },
   uploadDataUrl(dataUrl, name, formId) {
     return API.req('POST', '/api/uploads', { dataUrl, name, formId });
   },

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../../store/store.js';
-import { PLANS } from '../../lib/plans.js';
+import { PLANS, money } from '../../lib/plans.js';
 import { Icon } from '../../lib/icons.jsx';
 
 export default function AddAdminModal({ close }) {
@@ -47,7 +47,8 @@ export default function AddAdminModal({ close }) {
           <select className="inp" value={plan} onChange={(e) => setPlan(e.target.value)}>
             {Object.entries(PLANS).map(([k, q]) => (
               <option key={k} value={k}>
-                {q.name} — {q.price ? '$' + q.price + '/mo' : 'Free'}
+                {q.name} — {money(q.price)}
+                {q.price ? '/mo' : ''}
               </option>
             ))}
           </select>

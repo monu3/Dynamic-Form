@@ -112,6 +112,18 @@ export default function Fill() {
   if (!f) return null;
 
   const owner = state.db.users.find((u) => u.id === f.ownerId) || {};
+  const theme = f.theme || {};
+  const overlay = Math.max(0, Math.min(80, theme.overlay ?? 35)) / 100;
+  const fillStyle = theme.background
+    ? {
+        backgroundImage: `linear-gradient(rgba(10,8,6,${overlay}), rgba(10,8,6,${overlay})), url("${theme.background}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed'
+      }
+    : undefined;
+  const cardStyle =
+    theme.layout === 'wide' ? { maxWidth: 920 } : theme.layout === 'boxed' ? { maxWidth: 760 } : undefined;
   const notLive = !f.published && !state.fillPreview;
   const p = PLANS[owner.plan || 'starter'];
   const overCap = f.published && app.curMonthCount(f.ownerId) >= p.resp;
@@ -181,7 +193,7 @@ export default function Fill() {
   const back = () => app.leaveFill();
 
   return (
-    <div className="fill">
+    <div className="fill" style={fillStyle}>
       <div className="fill-top">
         <button className="btn btn-ghost sm" onClick={back}>
           <Icon name="back" size={15} /> {state.user ? state.user.name.split(' ')[0] + '’s dashboard' : 'Formwright'}
@@ -203,7 +215,7 @@ export default function Fill() {
         </div>
       ) : (
         <>
-          <div className="fcard" id="fcard">
+          <div className="fcard" id="fcard" style={cardStyle}>
             {submitted ? (
               <div style={{ textAlign: 'center', padding: '30px 10px 10px' }}>
                 <div className="stamp stampd">RECEIVED ✓</div>

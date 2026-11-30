@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useApp } from "../store/store.js";
 import { Icon, Logo } from "../lib/icons.jsx";
+import Register from "./Register.jsx";
 
 const CHIPS = [
   ["date field", "92px", "6%", -4, 0],
@@ -21,6 +22,7 @@ const DEMO = [
 
 export default function Login() {
   const app = useApp();
+  const [mode, setMode] = useState(app.state.authMode === "register" ? "register" : "login");
   const [tabRole, setTabRole] = useState(app.state.tabRole);
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
@@ -77,16 +79,16 @@ export default function Login() {
             </span>
           </div>
           <h1 className="lg-h1">
-            Monu
+            Build it.
             <br />
-            Monu
+            Brand it.
             <br />
             <em>Share it.</em>
           </h1>
           <p className="lg-sub">
-            The form studio for teams that hate form tools —{" "}
-            <b>24 field types</b>, one-click publish, delivery by{" "}
-            <b>link or QR</b>, and a superuser control room on top.
+            The form studio for teams in Nepal — <b>24 field types</b>, file and
+            signature uploads, delivery by <b>link or QR</b>, and a public URL
+            that carries your organization’s name.
           </p>
           <div className="demo">
             <div className="demo-card">
@@ -170,6 +172,9 @@ export default function Login() {
           </div>
         </div>
         <div>
+          {mode === "register" ? (
+            <Register onBack={() => setMode("login")} />
+          ) : (
           <div className="lg-auth">
             <div className="tabs">
               <button
@@ -238,6 +243,13 @@ export default function Login() {
                 </>
               )}
             </button>
+            <button
+              className="btn btn-ghost"
+              style={{ width: "100%", justifyContent: "center", marginTop: 10 }}
+              onClick={() => setMode("register")}
+            >
+              Create an account <Icon name="plus" size={14} />
+            </button>
             <div className="lg-demo-chips">
               {DEMO.map((d) => (
                 <span
@@ -257,6 +269,7 @@ export default function Login() {
               POSTGRES VIA THE EXPRESS API.
             </div>
           </div>
+          )}
         </div>
       </div>
     </div>

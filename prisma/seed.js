@@ -5,6 +5,8 @@ import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
+const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+
 function seed(){const d=Date.now(),H=36e5,D=864e5;
 const users=[
 {id:'u_sup',role:'super',name:'Monu Siddiki',email:'super@formwright.io',pass:'super123',status:'active',hue:158,createdAt:d-200*D},
@@ -82,6 +84,8 @@ async function main() {
       update: {},
       create: {
         id: u.id, role: u.role, name: u.name, email: u.email,
+        orgName: u.role === 'admin' ? u.name : null,
+        orgSlug: u.role === 'admin' ? slugify(u.email.split('@')[0]) : null,
         passwordHash: await bcrypt.hash(u.pass, 10),
         plan: u.plan ?? null, status: u.status, hue: u.hue, createdAt: new Date(u.createdAt)
       }
@@ -92,7 +96,7 @@ async function main() {
       where: { id: f.id },
       update: {},
       create: {
-        id: f.id, ownerId: f.ownerId, name: f.name, desc: f.desc, accent: f.accent,
+        id: f.id, ownerId: f.ownerId, name: f.name, slug: slugify(f.name), desc: f.desc, accent: f.accent,
         published: f.published, collecting: f.collecting, submitNote: f.submitNote,
         fields: f.fields, createdAt: new Date(f.createdAt)
       }

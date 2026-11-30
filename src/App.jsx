@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { useApp } from './store/store.js';
 import Login from './components/Login.jsx';
+import Landing from './components/Landing.jsx';
 import Shell from './components/Shell.jsx';
 import Suspended from './components/Suspended.jsx';
 import Drawer from './components/Drawer.jsx';
@@ -51,7 +52,9 @@ export default function App() {
 
   let content = null;
   if (state.booted) {
-    if ((!state.user && state.view !== 'fill') || state.view === 'login') {
+    if (!state.user && state.view === 'landing') {
+      content = <Landing />;
+    } else if ((!state.user && state.view !== 'fill') || state.view === 'login') {
       content = <Login />;
     } else if (state.view === 'fill') {
       content = app.curFill() ? <Fill /> : <Login />;

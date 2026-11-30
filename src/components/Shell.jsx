@@ -1,5 +1,5 @@
 import { useApp } from '../store/store.js';
-import { PLANS } from '../lib/plans.js';
+import { PLANS, money } from '../lib/plans.js';
 import { ini } from '../lib/helpers.js';
 import { Icon, Logo } from '../lib/icons.jsx';
 import PlanBadge from './common/PlanBadge.jsx';
@@ -59,7 +59,7 @@ export default function Shell({ view, children }) {
       .reduce((s, a) => s + PLANS[a.plan].price, 0);
     right = (
       <span className="chip mono" style={{ color: 'var(--green)', borderColor: 'var(--green)' }}>
-        MRR ${mrr}/MO
+        MRR {money(mrr)}/MO
       </span>
     );
   }

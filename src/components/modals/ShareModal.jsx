@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../../store/store.js';
 import { PLANS } from '../../lib/plans.js';
+import { slugify } from '../../lib/slug.js';
 import { Icon } from '../../lib/icons.jsx';
 import QRCode from '../common/QRCode.jsx';
 
@@ -13,7 +14,9 @@ export default function ShareModal({ props, close }) {
   const u = state.user;
   const own = state.db.users.find((x) => x.id === f.ownerId) || u;
   const p = PLANS[own.plan || 'starter'];
-  const link = location.origin + '/f/' + f.id;
+  const orgSlug = own.orgSlug || slugify(own.orgName || own.name);
+  const formSlug = f.slug || slugify(f.name);
+  const link = orgSlug && formSlug ? location.origin + '/' + orgSlug + '/' + formSlug : location.origin + '/f/' + f.id;
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {

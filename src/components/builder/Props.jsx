@@ -1,12 +1,34 @@
+import { useState } from 'react';
 import { useApp } from '../../store/store.js';
-import { FT, THEMES } from '../../lib/plans.js';
+import { FT, THEMES, PLANS } from '../../lib/plans.js';
+import { API } from '../../lib/api.js';
 import { Icon } from '../../lib/icons.jsx';
 
 export default function Props() {
   const app = useApp();
   const f = app.curForm();
   const sel = app.selF();
+  const [bgBusy, setBgBusy] = useState(false);
   if (!f) return null;
+
+  const plan = PLANS[app.state.user.plan || 'starter'];
+  const theme = f.theme || {};
+
+  const uploadBackground = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setBgBusy(true);
+    try {
+      const { upload } = await API.upload(file, f.id);
+      app.setFormTheme({ background: upload.url });
+      app.toast('Background updated');
+    } catch (err) {
+      app.toast(err.message || 'Could not upload that image', 'err');
+    } finally {
+      setBgBusy(false);
+    }
+  };
 
   if (!sel) {
     return (
@@ -42,6 +64,52 @@ export default function Props() {
               ))}
             </div>
           </div>
+          <div className="pf">
+            <span className="lbl">Background image</span>
+            {plan.themes ? (
+              <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                <label className="btn btn-ghost sm" style={{ cursor: 'pointer' }}>
+                  {bgBusy ? 'Uploading…' : theme.background ? 'Replace image' : 'Upload image'}
+                  <input type="file" accept="image/*" hidden disabled={bgBusy} onChange={uploadBackground} />
+                </label>
+                {theme.background ? (
+                  <button className="btn btn-ghost sm" onClick={() => app.setFormTheme({ background: '' })}>
+                    Remove
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <button className="btn btn-ghost sm" onClick={() => app.openUpgradeGate()}>
+                <Icon name="lock" size={13} /> Pro feature — upgrade
+              </button>
+            )}
+            <span className="hint" style={{ marginTop: 6 }}>JPG or PNG, up to 10 MB.</span>
+          </div>
+          <div className="pf">
+            <span className="lbl">Form layout</span>
+            <select
+              className="inp"
+              value={theme.layout || 'card'}
+              disabled={!plan.themes}
+              onChange={(e) => app.setFormTheme({ layout: e.target.value })}
+            >
+              <option value="card">Card</option>
+              <option value="wide">Wide</option>
+              <option value="boxed">Boxed</option>
+            </select>
+          </div>
+          {theme.background ? (
+            <div className="pf">
+              <span className="lbl">Image overlay · {theme.overlay ?? 35}%</span>
+              <input
+                type="range"
+                min="0"
+                max="80"
+                value={theme.overlay ?? 35}
+                onChange={(e) => app.setFormTheme({ overlay: Number(e.target.value) })}
+              />
+            </div>
+          ) : null}
           <div className="pf">
             <span className="lbl">Collecting responses</span>
             <div className="row">
@@ -117,7 +185,7 @@ export default function Props() {
             <input
               className="inp"
               maxLength="3"
-              value={sel.prefix || '$'}
+              value={sel.prefix || 'Rs '}
               onChange={(e) => app.updateSelectedProp('prefix', e.target.value)}
             />
           </div>
