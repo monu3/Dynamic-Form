@@ -15,8 +15,18 @@ export default function AnswerValue({ fd, v }) {
     );
   if (fd.type === 'file' && typeof v === 'object')
     return (
-      <span className="chip">
-        <Icon name="upl" size={12} /> {v.name} · {kb(v.size)}
+      <span className="row" style={{ gap: 8, alignItems: 'center' }}>
+        {v.resourceType === 'image' && v.url ? (
+          <img src={v.url} alt="" style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: 5, border: '1px solid var(--line)' }} />
+        ) : (
+          <Icon name="upl" size={12} />
+        )}
+        {v.url ? (
+          <a className="chip" href={v.url} target="_blank" rel="noreferrer">{v.name}</a>
+        ) : (
+          <span className="chip">{v.name}</span>
+        )}
+        <span className="mono" style={{ fontSize: 11, color: 'var(--mut)' }}>{kb(v.size)}</span>
       </span>
     );
   if (fd.type === 'address') return <>{[v.street, v.city, v.zip, v.country].filter(Boolean).join(', ')}</>;

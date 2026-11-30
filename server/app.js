@@ -5,7 +5,8 @@ import cookieParser from 'cookie-parser';
 import { authKit } from './auth.js';
 import { publicRouter } from './public.js';
 import { bootstrap, applySync } from './data.js';
-import { ah } from './util.js';
+import { ah, rateLimit, HttpError, isId } from './util.js';
+import { uploadToCloudinary, buildUploadFolder } from './uploads.js';
 
 export function createApp(prisma, cfg, { distDir } = {}) {
   const app = express();
@@ -17,6 +18,35 @@ export function createApp(prisma, cfg, { distDir } = {}) {
     res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
+  // Respondent uploads go straight to Cloudinary; credentials never reach the browser.
+  // The folder is derived from the form owner + form, never from client input.
+  app.post(
+    '/api/uploads',
+    express.json({ limit: '14mb' }),
+    rateLimit(20, 60_000),
+    ah(async (req, res) => {
+      const body = req.body || {};
+      if (!isId(body.formId)) throw new HttpError(404, 'Form not found');
+      const form = await prisma.form.findUnique({
+        where: { id: body.formId },
+        select: { id: true, name: true, ownerId: true }
+      });
+      if (!form) throw new HttpError(404, 'Form not found');
+      const owner = await prisma.user.findUnique({
+        where: { id: form.ownerId },
+        select: { id: true, name: true }
+      });
+      if (!owner) throw new HttpError(404, 'Form not found');
+      const folder = buildUploadFolder(owner, form);
+      const upload = await uploadToCloudinary(cfg.cloudinary, {
+        dataUrl: body.dataUrl,
+        name: body.name,
+        folder
+      });
+      res.json({ upload });
+    })
+  );
+
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 

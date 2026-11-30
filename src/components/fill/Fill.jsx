@@ -3,6 +3,7 @@ import { useApp } from '../../store/store.js';
 import { PLANS } from '../../lib/plans.js';
 import { Icon } from '../../lib/icons.jsx';
 import { confetti } from '../../lib/confetti.js';
+import { API } from '../../lib/api.js';
 import FillField from './FillField.jsx';
 
 function defaultValue(fd) {
@@ -126,7 +127,7 @@ export default function Fill() {
       if (['section', 'divider'].includes(fd.type)) return;
       const v = readVal(fd, getVal(fd));
       let empty;
-      if (fd.type === 'file') empty = false;
+      if (fd.type === 'file') empty = !(v && typeof v === 'object' && (v.url || v.name));
       else if (fd.type === 'toggle') empty = v !== 'true';
       else if (Array.isArray(v)) empty = !v.length;
       else empty = v === '' || v == null;
@@ -151,6 +152,19 @@ export default function Fill() {
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
       return;
+    }
+
+    // Signatures are stored in Cloudinary; inline data URLs remain a fallback.
+    for (const fd of f.fields) {
+      const v = data[fd.id];
+      if (fd.type === 'signature' && typeof v === 'string' && v.startsWith('data:image/png;base64,')) {
+        try {
+          const { upload } = await API.uploadDataUrl(v, 'signature.png', f.id);
+          data[fd.id] = upload.url;
+        } catch (e) {
+          app.toast('Signature stored inline (upload unavailable)', 'err');
+        }
+      }
     }
 
     setBusy(true);
@@ -243,6 +257,7 @@ export default function Fill() {
                       onChange={(v) => setAnswers((a) => ({ ...a, [fd.id]: v }))}
                       error={errors[fd.id]}
                       shake={shakeId === fd.id}
+                      formId={f.id}
                     />
                   ))}
                 </form>

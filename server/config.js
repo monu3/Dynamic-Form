@@ -26,6 +26,11 @@ export function loadConfig(env = process.env) {
     jwtSecret,
     cookieSecure: env.COOKIE_SECURE === 'true',
     trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) || 1 : false,
-    defaultPassword: env.DEFAULT_PASSWORD || 'demo123'
+    defaultPassword: env.DEFAULT_PASSWORD || 'demo123',
+    cloudinary: {
+      cloudName: env.CLOUDINARY_CLOUD_NAME || '',
+      apiKey: env.CLOUDINARY_API_KEY || '',
+      apiSecret: env.CLOUDINARY_API_SECRET || ''
+    }
   };
 }

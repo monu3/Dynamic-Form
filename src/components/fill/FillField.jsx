@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { API } from '../../lib/api.js';
 import { Icon, StarIcon } from '../../lib/icons.jsx';
 import { kb } from '../../lib/helpers.js';
 import SignaturePad from './SignaturePad.jsx';
@@ -7,8 +8,10 @@ function phFor(t) {
   return { email: 'name@example.com', phone: '+1 555 010 2304', url: 'https://', search: 'Search…', number: '0' }[t] || '';
 }
 
-export default function FillField({ fd, value, onChange, error, shake }) {
+export default function FillField({ fd, value, onChange, error, shake, formId }) {
   const fileRef = useRef(null);
+  const [uploadBusy, setUploadBusy] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const req = fd.required && !['section', 'divider'].includes(fd.type);
   const label = (t) => (
     <label className="lbl">
@@ -157,7 +160,7 @@ export default function FillField({ fd, value, onChange, error, shake }) {
     case 'signature':
       ctrl = <SignaturePad fd={fd} value={value ?? ''} onChange={onChange} />;
       break;
-    case 'file':
+        case 'file': {
       ctrl = (
         <>
           <label
@@ -165,34 +168,56 @@ export default function FillField({ fd, value, onChange, error, shake }) {
             id={'fl-' + fd.id}
             onClick={(e) => {
               e.preventDefault();
-              fileRef.current?.click();
+              if (!uploadBusy) fileRef.current?.click();
             }}
           >
             <Icon name="upl" />{' '}
-            {value ? (
-              <>
-                {value.name}{' '}
-                <span className="mono" style={{ fontSize: 11, color: 'var(--mut)' }}>
-                  ({kb(value.size)})
-                </span>
-              </>
-            ) : (
-              'Choose a file…'
-            )}
+            {uploadBusy
+              ? 'Uploading…'
+              : value ? (
+                <>
+                  {value.name}{' '}
+                  <span className="mono" style={{ fontSize: 11, color: 'var(--mut)' }}>
+                    ({kb(value.size)})
+                  </span>
+                </>
+              ) : (
+                'Choose a file…'
+              )}
           </label>
           <input
             ref={fileRef}
             type="file"
             name={fd.id}
             hidden
-            onChange={(e) => {
+            disabled={uploadBusy}
+            onChange={async (e) => {
               const file = e.target.files[0];
-              onChange(file ? { name: file.name, size: file.size } : '');
+              e.target.value = '';
+              if (!file) return;
+              setUploadBusy(true);
+              setUploadError('');
+              try {
+                const { upload } = await API.upload(file, formId);
+                onChange(upload);
+              } catch (err) {
+                onChange('');
+                setUploadError(err.message || 'Upload failed. Please try again.');
+              } finally {
+                setUploadBusy(false);
+              }
             }}
           />
+          {value && value.url ? (
+            <a className="chip" href={value.url} target="_blank" rel="noreferrer" style={{ marginTop: 8 }}>
+              {value.resourceType === 'image' ? 'View image' : 'Open file'}
+            </a>
+          ) : null}
+          {uploadError ? <div className="ferr">{uploadError}</div> : null}
         </>
       );
       break;
+    }
     case 'address':
       ctrl = (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>

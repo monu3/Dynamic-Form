@@ -18,6 +18,18 @@ export const API = {
     }
     return j;
   },
+  uploadDataUrl(dataUrl, name, formId) {
+    return API.req('POST', '/api/uploads', { dataUrl, name, formId });
+  },
+  async upload(file, formId) {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read that file'));
+      reader.readAsDataURL(file);
+    });
+    return API.uploadDataUrl(dataUrl, file.name, formId);
+  },
   req(method, url, obj) {
     return API.raw(method, url, obj !== undefined ? JSON.stringify(obj) : null);
   }
