@@ -10,6 +10,7 @@ const TITLES = {
   builder: 'Form builder',
   responses: 'Responses',
   plan: 'Subscription',
+  settings: 'Organization',
   superhome: 'Overview',
   admins: 'Admin accounts',
   audit: 'Form audit',
@@ -22,6 +23,7 @@ const NAVS = {
     ['forms', 'doc', 'Forms'],
     ['builder', 'pen', 'Builder'],
     ['responses', 'inbox', 'Responses'],
+    ['settings', 'users', 'Organization'],
     ['plan', 'card', 'My plan']
   ],
   super: [
@@ -70,7 +72,7 @@ export default function Shell({ view, children }) {
         <div className="brand">
           <Logo />
           <span>
-            Formwright
+            FOMO
             {sup ? (
               <small
                 style={{

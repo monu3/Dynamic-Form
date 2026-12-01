@@ -38,7 +38,7 @@ rep("nf.id='fw'+id().slice(0,4)", "nf.id='fw'+id().slice(0,6)")
 rep("const f={id:'fw'+id().slice(0,4),ownerId", "const f={id:'fw'+id().slice(0,6),ownerId")
 
 # ---------- 5. share modal: real link, ?src=qr on the QR, superuser plan crash fix ----------
-rep("function openShare(fid){const f=DB.forms.find(x=>x.id===fid),u=S.user,p=PLANS[u.plan];\nconst link='https://formwright.io/f/'+f.id;",
+rep("function openShare(fid){const f=DB.forms.find(x=>x.id===fid),u=S.user,p=PLANS[u.plan];\nconst link='https://fomo.app/f/'+f.id;",
     "function openShare(fid){const f=DB.forms.find(x=>x.id===fid),u=S.user,own=DB.users.find(x=>x.id===f.ownerId)||u,p=PLANS[own.plan||'starter'];\nconst link=location.origin+'/f/'+f.id;")
 rep("data='+encodeURIComponent(link)+'\"", "data='+encodeURIComponent(link+'?src=qr')+'\"")
 
@@ -73,7 +73,7 @@ js = js.replace('/* ================= STATE / QUERIES ================= */',
 # inline onerror="pseudoQR(...)" needs a global in module scope
 js += "\nwindow.pseudoQR=pseudoQR;\n"
 
-header = "/* Formwright UI — carried over from the demo (formwright.html).\n   Only the data layer, auth and public-form submit were rewired to the Express API. */\n"
+header = "/* FOMO UI — carried over from the demo (formwright.html).\n   Only the data layer, auth and public-form submit were rewired to the Express API. */\n"
 open('src/legacy/app.js', 'w', encoding='utf-8').write(header + js)
 open('src/legacy/formwright.css', 'w', encoding='utf-8').write(css)
 

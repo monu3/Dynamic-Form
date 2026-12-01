@@ -24,7 +24,7 @@ export default function FillField({ fd, value, onChange, error, shake, formId })
   if (fd.type === 'section')
     return (
       <div className="ff" data-fid={fd.id}>
-        <div className="ff-sec">{fd.label}</div>
+        <div className={'ff-sec sec-' + (fd.sectionStyle || 'plain')}>{fd.label}</div>
       </div>
     );
   if (fd.type === 'divider') return <hr className="ff-div" />;

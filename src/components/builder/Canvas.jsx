@@ -3,9 +3,13 @@ import { useApp } from '../../store/store.js';
 import { FT } from '../../lib/plans.js';
 import { Icon } from '../../lib/icons.jsx';
 import FieldPreview from './FieldPreview.jsx';
+import FormHeader from '../common/FormHeader.jsx';
+import { themeClass } from '../../lib/presets.js';
 
 export default function Canvas({ form, readOnly }) {
   const app = useApp();
+  const owner = app.state.db.users.find((u) => u.id === form.ownerId) || app.state.user;
+  const theme = form.theme || {};
   const cvRef = useRef(null);
   const [dz, setDz] = useState(false);
   const [dropIndex, setDropIndex] = useState(null);
@@ -53,7 +57,7 @@ export default function Canvas({ form, readOnly }) {
     if (dz && dropIndex === i) nodes.push(line);
     nodes.push(
       <div
-        className={'ccard ' + (app.state.sel === fd.id ? 'sel' : '')}
+        className={'ccard ' + (app.state.sel === fd.id ? 'sel ' : '') + (fd.width === 'half' ? 'half' : '')}
         key={fd.id}
         draggable={!readOnly}
         onDragStart={(e) => {
@@ -124,10 +128,10 @@ export default function Canvas({ form, readOnly }) {
 
   return (
     <div
-      className={'canvas' + (dz ? ' dz' : '')}
+      className={'canvas ' + themeClass(theme) + (dz ? ' dz' : '')}
       id="canvas"
       ref={cvRef}
-      style={{ borderTop: '6px solid ' + form.accent }}
+      style={{ borderTop: '6px solid ' + form.accent, '--acc': form.accent }}
       onDragOver={readOnly ? undefined : onDragOver}
       onDragLeave={readOnly ? undefined : onDragLeave}
       onDrop={readOnly ? undefined : onDrop}
@@ -135,6 +139,19 @@ export default function Canvas({ form, readOnly }) {
         if (e.target === e.currentTarget || e.target.id === 'dropLine') app.clearSelection();
       }}
     >
+      <FormHeader
+        form={form}
+        owner={owner}
+        editable
+        flush
+        onHeaderClick={() => {
+          app.clearSelection();
+          setTimeout(() => {
+            const el = document.querySelector('input[placeholder="Click to Edit Header"]');
+            if (el) { el.focus(); el.select(); }
+          }, 0);
+        }}
+      />
       {form.fields.length ? (
         nodes
       ) : (

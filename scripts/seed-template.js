@@ -14,7 +14,7 @@ async function main() {
   const hadUsers = (await prisma.user.count()) > 0;
 
   if (minimal) {
-    const email = (process.env.SUPER_EMAIL || 'super@formwright.io').toLowerCase();
+    const email = (process.env.SUPER_EMAIL || 'super@fomo.app').toLowerCase();
     await prisma.user.upsert({
       where: { email },
       update: {},
@@ -60,7 +60,7 @@ async function main() {
       data: log.map((l) => ({ ts: new Date(l.ts), text: l.text, actorId: l.actor === 'sys' ? null : l.actor }))
     });
   }
-  console.log('Demo data seeded. Logins:\n  super@formwright.io / super123\n  avery@studio.co / demo123\n  noah@coastal.io / demo123\n  mira@loop.agency / demo123\n  leo@bright.co / demo123 (suspended)');
+  console.log('Demo data seeded. Logins:\n  super@fomo.app / super123\n  avery@studio.co / demo123\n  noah@coastal.io / demo123\n  mira@loop.agency / demo123\n  leo@bright.co / demo123 (suspended)');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());

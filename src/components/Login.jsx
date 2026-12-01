@@ -14,7 +14,7 @@ const CHIPS = [
 ];
 
 const DEMO = [
-  ["⚡ super@formwright.io / super123", "super@formwright.io", "super123"],
+  ["⚡ super@fomo.app / super123", "super@fomo.app", "super123"],
   ["🎨 avery@studio.co / demo123", "avery@studio.co", "demo123"],
   ["📋 noah@coastal.io / demo123", "noah@coastal.io", "demo123"],
   ["🚫 leo@bright.co (suspended)", "leo@bright.co", "demo123"],
@@ -72,7 +72,7 @@ export default function Login() {
           <div className="row" style={{ gap: 10, alignItems: "center" }}>
             <Logo />
             <span style={{ font: "800 18px 'Bricolage Grotesque'" }}>
-              Formwright
+              FOMO
             </span>
             <span className="chip mono" style={{ marginLeft: 6 }}>
               FORM STUDIO v1.0
@@ -173,7 +173,12 @@ export default function Login() {
         </div>
         <div>
           {mode === "register" ? (
-            <Register onBack={() => setMode("login")} />
+            <Register
+              onBack={() => {
+                setMode("login");
+                app.openAuth("login");
+              }}
+            />
           ) : (
           <div className="lg-auth">
             <div className="tabs">
@@ -246,7 +251,10 @@ export default function Login() {
             <button
               className="btn btn-ghost"
               style={{ width: "100%", justifyContent: "center", marginTop: 10 }}
-              onClick={() => setMode("register")}
+              onClick={() => {
+                setMode("register");
+                app.openAuth("register");
+              }}
             >
               Create an account <Icon name="plus" size={14} />
             </button>

@@ -11,7 +11,7 @@ export function slugify(input) {
 }
 
 const RESERVED = new Set([
-  'api', 'auth', 'esewa', 'public', 'uploads', 'assets', 'admin', 'super',
+  'api', 'auth', 'esewa', 'public', 'uploads', 'assets', 'app', 'preview', 'admin', 'super',
   'login', 'register', 'logout', 'plan', 'plans', 'forms', 'responses',
   'builder', 'home', 'help', 'terms', 'privacy', 'f', 'www'
 ]);

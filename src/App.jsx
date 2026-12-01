@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from './store/store.js';
 import Login from './components/Login.jsx';
 import Landing from './components/Landing.jsx';
@@ -11,12 +12,28 @@ import Home from './components/admin/Home.jsx';
 import Forms from './components/admin/Forms.jsx';
 import Responses from './components/admin/Responses.jsx';
 import Plan from './components/admin/Plan.jsx';
+import Organization from './components/admin/Organization.jsx';
 import SuperHome from './components/super/Home.jsx';
 import Admins from './components/super/Admins.jsx';
 import Audit from './components/super/Audit.jsx';
 import Log from './components/super/Log.jsx';
 import Builder from './components/builder/Builder.jsx';
 import Fill from './components/fill/Fill.jsx';
+
+function RouterBridge({ app }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    app.setNavigator(navigate);
+  }, [app, navigate]);
+
+  useEffect(() => {
+    if (app.state.booted) app.syncRoute(location.pathname);
+  }, [app, app.state.booted, location.pathname]);
+
+  return null;
+}
 
 export default function App() {
   const app = useApp();
@@ -80,7 +97,8 @@ export default function App() {
               home: <Home />,
               forms: <Forms />,
               responses: <Responses />,
-              plan: <Plan />
+              plan: <Plan />,
+              settings: <Organization />
             };
         child = views[view] || views[sup ? 'superhome' : 'home'];
       }
@@ -90,6 +108,7 @@ export default function App() {
 
   return (
     <>
+      <RouterBridge app={app} />
       <div id="app">{content}</div>
       <Drawer />
       <ModalHost />

@@ -7,7 +7,7 @@ import { serializeUser } from './serialize.js';
 import { slugify, validSlug } from './slug.js';
 import { TERMS_VERSION } from './terms.js';
 
-const DUMMY_HASH = bcrypt.hashSync('formwright-dummy', 10); // keeps login timing similar for unknown emails
+const DUMMY_HASH = bcrypt.hashSync('fomo-dummy', 10); // keeps login timing similar for unknown emails
 
 export function authKit(prisma, cfg) {
   const cookieOpts = {

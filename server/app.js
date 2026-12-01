@@ -9,6 +9,8 @@ import { ah, rateLimit, HttpError, isId } from './util.js';
 import { uploadToCloudinary, buildUploadFolder } from './uploads.js';
 import { createCheckout, decodeCallback, checkStatus, fulfillOrder, esewaHelpers } from './esewa.js';
 import { termsDocument } from './terms.js';
+import { serializeUser } from './serialize.js';
+import { slugify } from './slug.js';
 
 export function createApp(prisma, cfg, { distDir } = {}) {
   const app = express();
@@ -20,6 +22,8 @@ export function createApp(prisma, cfg, { distDir } = {}) {
     res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
+  app.use(cookieParser());
+
   // Respondent uploads go straight to Cloudinary; credentials never reach the browser.
   // The folder is derived from the form owner + form, never from client input.
   app.post(
@@ -49,10 +53,41 @@ export function createApp(prisma, cfg, { distDir } = {}) {
     })
   );
 
-  app.use(express.json({ limit: '1mb' }));
-  app.use(cookieParser());
-
   const { router: authRouter, optionalAuth, requireAuth, requireActive } = authKit(prisma, cfg);
+
+  // Organization-wide banner used at the top of every form header.
+  app.post(
+    '/api/org/banner',
+    express.json({ limit: '14mb' }),
+    rateLimit(20, 60_000),
+    requireAuth,
+    requireActive,
+    ah(async (req, res) => {
+      const body = req.body || {};
+      const folder = 'fomo/' + slugify(req.user.orgSlug || req.user.orgName || req.user.id) + '/banners';
+      const upload = await uploadToCloudinary(cfg.cloudinary, {
+        dataUrl: body.dataUrl,
+        name: body.name,
+        folder
+      });
+      const user = await prisma.user.update({
+        where: { id: req.user.id },
+        data: { bannerImage: upload.url }
+      });
+      await prisma.log.create({ data: { text: 'updated the organization banner', actorId: user.id } });
+      res.json({ user: serializeUser(user) });
+    })
+  );
+
+  app.delete('/api/org/banner', requireAuth, requireActive, ah(async (req, res) => {
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { bannerImage: null }
+    });
+    res.json({ user: serializeUser(user) });
+  }));
+
+  app.use(express.json({ limit: '1mb' }));
 
   // eSewa ePay v2: a signed checkout form is returned for the browser to post.
   app.get('/api/esewa/start', requireAuth, requireActive, ah(async (req, res) => {

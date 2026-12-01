@@ -45,6 +45,7 @@ export function publicRouter(prisma, optionalAuth) {
         name: owner.orgName || owner.name,
         orgName: owner.orgName || owner.name,
         orgSlug: owner.orgSlug,
+        bannerImage: owner.bannerImage || '',
         plan: activePlan(owner),
         role: owner.role,
         status: owner.status

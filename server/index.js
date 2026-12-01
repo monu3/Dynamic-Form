@@ -11,7 +11,7 @@ const prisma = new PrismaClient();
 const distDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const app = createApp(prisma, cfg, { distDir });
 
-const server = app.listen(cfg.port, () => console.log(`🚀 Formwright API on http://localhost:${cfg.port}`));
+const server = app.listen(cfg.port, () => console.log(`🚀 FOMO API on http://localhost:${cfg.port}`));
 
 expireSubscriptions(prisma).catch((e) => console.error('Subscription expiry failed', e));
 const expiryTimer = setInterval(() => {

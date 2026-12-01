@@ -9,6 +9,7 @@ export const serializeUser = (u) => {
     email: u.email,
     orgName: u.orgName || u.name,
     orgSlug: u.orgSlug || '',
+    bannerImage: u.bannerImage || '',
     phone: u.phone || '',
     status: u.status,
     hue: u.hue,

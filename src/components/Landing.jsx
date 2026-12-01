@@ -22,7 +22,7 @@ export default function Landing() {
       <nav className="land-nav">
         <button className="land-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <Logo />
-          <span>Formwright</span>
+          <span>FOMO</span>
         </button>
         <div className="land-links">
           <a href="#features">Features</a>
@@ -91,14 +91,14 @@ export default function Landing() {
             <div className="land-mini-submit">Submit RSVP <Icon name="chev" size={13} /></div>
           </div>
           <div className="land-form-foot">
-            <Icon name="lock" size={11} /> SECURE FORM · FORMWRIGHT
+            <Icon name="lock" size={11} /> SECURE FORM · FOMO
           </div>
         </div>
       </header>
 
       <section id="features" className="land-section">
         <div className="land-section-head">
-          <div className="eyebrow">WHY FORMWRIGHT</div>
+          <div className="eyebrow">WHY FOMO</div>
           <h2 className="land-h2">Everything a small team needs. Nothing it does not.</h2>
         </div>
         <div className="land-grid-3">
@@ -150,7 +150,7 @@ export default function Landing() {
               <div className="land-price-lines">
                 <span>{p.forms >= 999999 ? 'Unlimited' : p.forms} forms</span>
                 <span>{p.resp.toLocaleString('en-NP')} responses / mo</span>
-                <span>{p.themes ? 'Custom backgrounds' : 'Basic fields'}</span>
+                <span>{p.themes ? 'Custom banner & layout' : 'Basic fields'}</span>
                 <span>{p.qr ? 'QR delivery' : 'Link delivery'}</span>
               </div>
               <button className={'btn ' + (key === 'pro' ? 'btn-dark' : 'btn-ghost')} style={{ width: '100%', justifyContent: 'center' }} onClick={start}>
@@ -178,9 +178,9 @@ export default function Landing() {
       <footer className="land-footer">
         <div className="row" style={{ gap: 9 }}>
           <Logo />
-          <b>Formwright</b>
+          <b>FOMO</b>
         </div>
-        <div className="hint">Made for teams in Nepal · support@formwright.app</div>
+        <div className="hint">Made for teams in Nepal · support@fomo.app</div>
         <div className="row" style={{ gap: 14 }}>
           <button className="land-link" onClick={signIn}>Sign in</button>
           <button className="land-link" onClick={start}>Create account</button>
