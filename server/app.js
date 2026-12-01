@@ -22,6 +22,22 @@ export function createApp(prisma, cfg, { distDir } = {}) {
     res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
+
+  // Optional cross-origin API: Cloudflare Pages frontend + separately hosted API.
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    const allowed = origin && (cfg.corsOrigins.includes('*') || cfg.corsOrigins.includes(origin));
+    if (allowed) {
+      res.set('Access-Control-Allow-Origin', origin);
+      res.set('Access-Control-Allow-Credentials', 'true');
+      res.set('Vary', 'Origin');
+      res.set('Access-Control-Allow-Headers', 'Content-Type');
+      res.set('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
+    }
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+  });
+
   app.use(cookieParser());
 
   // Respondent uploads go straight to Cloudinary; credentials never reach the browser.

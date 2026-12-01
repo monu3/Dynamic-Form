@@ -30,7 +30,7 @@ export default function AnswerValue({ fd, v }) {
     return (
       <div className="file-answer">
         <button type="button" className="file-thumb" onClick={open} disabled={!v.url}>
-          {isImage ? (
+          {isImage && v.url ? (
             <img src={v.url} alt={v.name || 'Submitted image'} />
           ) : (
             <span className="file-icon">
@@ -44,6 +44,7 @@ export default function AnswerValue({ fd, v }) {
           </button>
           <div className="mono" style={{ fontSize: 10.5, color: 'var(--mut)' }}>
             {isPdf ? 'PDF' : isImage ? 'IMAGE' : 'DOCUMENT'} · {kb(v.size)}
+            {!v.url ? ' · upload again for preview' : ''}
           </div>
         </div>
         {v.url ? (

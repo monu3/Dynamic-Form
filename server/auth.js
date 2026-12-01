@@ -13,8 +13,8 @@ const DUMMY_HASH = bcrypt.hashSync('fomo-dummy', 10); // keeps login timing simi
 export function authKit(prisma, cfg) {
   const cookieOpts = {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: cfg.cookieSecure,
+    sameSite: cfg.cookieSameSite,
+    secure: cfg.cookieSecure || cfg.cookieSameSite === 'none',
     maxAge: 7 * 24 * 3600 * 1000,
     path: '/'
   };
@@ -58,7 +58,7 @@ export function authKit(prisma, cfg) {
         verifyExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
       }
     });
-    const url = cfg.appUrl + '/api/auth/verify-email?token=' + encodeURIComponent(token);
+    const url = cfg.apiPublicUrl + '/api/auth/verify-email?token=' + encodeURIComponent(token);
     const mail = await sendVerificationEmail(cfg, { to: user.email, name: user.name, url });
     return { url, sent: mail.sent, reason: mail.reason };
   }

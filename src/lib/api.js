@@ -1,7 +1,10 @@
 /* ================= DATA LAYER (REST API) ================= */
+const API_BASE = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const apiUrl = (url) => (/^https?:\/\//i.test(url) ? url : API_BASE + url);
+
 export const API = {
   async raw(method, url, body) {
-    const r = await fetch(url, {
+    const r = await fetch(apiUrl(url), {
       method,
       credentials: 'include',
       headers: body != null ? { 'Content-Type': 'application/json' } : {},

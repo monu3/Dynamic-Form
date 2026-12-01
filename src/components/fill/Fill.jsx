@@ -47,8 +47,17 @@ function readVal(fd, val) {
       return val == null ? '5' : String(val);
     case 'signature':
       return val || '';
-    case 'file':
-      return val && typeof val === 'object' ? { name: val.name, size: val.size } : '';
+    case 'file': {
+      if (!val || typeof val !== 'object') return '';
+      const out = { name: val.name, size: val.size };
+      if (val.url) out.url = val.url;
+      if (val.publicId) out.publicId = val.publicId;
+      if (val.resourceType) out.resourceType = val.resourceType;
+      if (val.format) out.format = val.format;
+      if (val.width) out.width = val.width;
+      if (val.height) out.height = val.height;
+      return out;
+    }
     case 'address': {
       const o = {
         street: (val && val.street ? val.street : '').trim(),
