@@ -171,7 +171,11 @@ export function validateAnswers(fields, raw) {
         size: Number.isFinite(v.size) ? v.size : 0,
         ...(typeof v.url === 'string' && isCloudinaryUrl(v.url) ? { url: v.url.slice(0, 1000) } : {}),
         ...(typeof v.publicId === 'string' ? { publicId: str(v.publicId, 300) } : {}),
-        ...(typeof v.resourceType === 'string' ? { resourceType: str(v.resourceType, 20) } : {})
+        ...(typeof v.resourceType === 'string' ? { resourceType: str(v.resourceType, 20) } : {}),
+        ...(typeof v.format === 'string' ? { format: str(v.format, 20) } : {}),
+        ...(Number.isFinite(v.width) ? { width: v.width } : {}),
+        ...(Number.isFinite(v.height) ? { height: v.height } : {}),
+        ...(Number.isFinite(v.pages) ? { pages: v.pages } : {})
       };
     } else {
       out[fd.id] = v;

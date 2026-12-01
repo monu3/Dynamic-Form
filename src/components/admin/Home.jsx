@@ -84,6 +84,8 @@ export default function Home() {
               <div className="fd" key={f.id}>
                 <span
                   style={{
+                    display: 'block',
+                    flexShrink: 0,
                     width: 10,
                     height: 10,
                     borderRadius: 3,

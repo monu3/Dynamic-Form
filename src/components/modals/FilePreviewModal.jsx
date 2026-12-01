@@ -1,9 +1,11 @@
 import { Icon } from '../../lib/icons.jsx';
+import { isImageFile, isPdfFile } from '../../lib/files.js';
 
 export default function FilePreviewModal({ props, close }) {
   const { url, name, format, resourceType } = props || {};
-  const isPdf = format === 'pdf' || /\.pdf($|\?)/i.test(name || '') || /\/raw\/upload\/.*\.pdf/i.test(url || '');
-  const isImage = !isPdf && (resourceType === 'image' || /\.(png|jpe?g|gif|webp|avif|svg)($|\?)/i.test(name || ''));
+  const file = { url, name, format, resourceType };
+  const isPdf = isPdfFile(file);
+  const isImage = isImageFile(file);
 
   return (
     <>

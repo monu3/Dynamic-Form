@@ -33,9 +33,15 @@ export function loadConfig(env = process.env) {
     port: Number(env.PORT) || 4000,
     jwtSecret,
     cookieSecure: env.COOKIE_SECURE === 'true',
+    cookieSameSite: env.COOKIE_SAMESITE || 'lax',
     trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) || 1 : false,
     defaultPassword: env.DEFAULT_PASSWORD || 'demo123',
     appUrl: (env.APP_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+    apiPublicUrl: (env.API_PUBLIC_URL || env.APP_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+    corsOrigins: (env.CORS_ORIGINS || '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean),
     smtp: {
       host: env.SMTP_HOST || '',
       port: Number(env.SMTP_PORT) || 587,
