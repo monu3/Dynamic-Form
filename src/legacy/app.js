@@ -1,4 +1,4 @@
-/* Formwright UI — carried over from the demo (formwright.html).
+/* FOMO UI — carried over from the demo (formwright.html).
    Only the data layer, auth and public-form submit were rewired to the Express API. */
 
 /* ================= HELPERS ================= */
@@ -238,7 +238,7 @@ function loginHTML(){
 return '<div class="login"><div class="lg-chips" aria-hidden="true">'+
 [['date field','92px','6%',-4,0],['upload','88px','58%',3,1.2],['signature','90px','14%',-3,.6],['rating ★','90px','74%',2,1.8],['qr code','90px','88%',-5,.3],['switch','90px','38%',4,2.2],['address','92px','3%',2,2.8]]
 .map(c=>'<span class="fchip" style="top:'+c[1]+';left:'+c[2]+';--r:'+c[3]+'deg;animation-delay:'+c[4]+'s">'+I('plus',11)+' '+c[0]+'</span>').join('')+'</div><div class="lg-grid"><div>'
-+'<div class="row" style="gap:10px;align-items:center">'+logo()+'<span style="font:800 18px \'Bricolage Grotesque\'">Formwright</span><span class="chip mono" style="margin-left:6px">FORM STUDIO v1.0</span></div>'
++'<div class="row" style="gap:10px;align-items:center">'+logo()+'<span style="font:800 18px \'Bricolage Grotesque\'">FOMO</span><span class="chip mono" style="margin-left:6px">FORM STUDIO v1.0</span></div>'
 +'<h1 class="lg-h1">Drag it.<br>Drop it.<br><em>Share it.</em></h1>'
 +'<p class="lg-sub">The form studio for teams that hate form tools — <b>24 field types</b>, one-click publish, delivery by <b>link or QR</b>, and a superuser control room on top.</p>'
 +'<div class="demo"><div class="demo-card"><div class="demo-h"><span class="mono" style="font-size:10.5px;letter-spacing:.14em;color:var(--mut)">LIVE · FEEDBACK PULSE</span><span class="bdg bdg-live" style="font-size:9px">Collecting</span></div><div class="demo-b">'
@@ -251,7 +251,7 @@ return '<div class="login"><div class="lg-chips" aria-hidden="true">'+
 +'<div class="fld"><label class="lbl">Email</label><input class="inp" id="lgEmail" type="email" placeholder="you@company.com" autocomplete="off"></div>'
 +'<div class="fld"><label class="lbl">Password</label><input class="inp" id="lgPass" type="password" placeholder="••••••••"></div>'
 +'<button class="btn btn-dark" id="lgBtn" style="width:100%;justify-content:center;padding:13px;margin-top:18px;font-size:15px">Sign in '+I('chev',15)+'</button>'
-+'<div class="lg-demo-chips"><span class="dchip" data-em="super@formwright.io" data-pw="super123">⚡ super@formwright.io / super123</span><span class="dchip" data-em="avery@studio.co" data-pw="demo123">🎨 avery@studio.co / demo123</span><span class="dchip" data-em="noah@coastal.io" data-pw="demo123">📋 noah@coastal.io / demo123</span><span class="dchip" data-em="leo@bright.co" data-pw="demo123">🚫 leo@bright.co (suspended)</span></div>'
++'<div class="lg-demo-chips"><span class="dchip" data-em="super@fomo.app" data-pw="super123">⚡ super@fomo.app / super123</span><span class="dchip" data-em="avery@studio.co" data-pw="demo123">🎨 avery@studio.co / demo123</span><span class="dchip" data-em="noah@coastal.io" data-pw="demo123">📋 noah@coastal.io / demo123</span><span class="dchip" data-em="leo@bright.co" data-pw="demo123">🚫 leo@bright.co (suspended)</span></div>'
 +'<div class="lg-foot">'+I('lock',12)+' SECURE SESSION — DATA IS STORED IN POSTGRES VIA THE EXPRESS API.</div></div></div></div></div>'}
 function bindLogin(){$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');S.tabRole=t.dataset.role});
 $('#lgBtn').onclick=doLogin;
@@ -279,7 +279,7 @@ right='<span class="chip" style="color:var(--acc);border-color:var(--acc)">'+p.n
 else{const mrr=DB.users.filter(a=>a.role==='admin'&&a.status==='active').reduce((s,a)=>s+PLANS[a.plan].price,0);
 right='<span class="chip mono" style="color:var(--green);border-color:var(--green)">MRR $'+mrr+'/MO</span>'}
 return '<div class="shell"><aside class="side">'
-+'<div class="brand">'+logo()+'<span>Formwright'+(sup?'<small style="font:700 9px \'JetBrains Mono\';color:var(--green);letter-spacing:.14em;display:block">SUPER</small>':'')+'</span></div>'
++'<div class="brand">'+logo()+'<span>FOMO'+(sup?'<small style="font:700 9px \'JetBrains Mono\';color:var(--green);letter-spacing:.14em;display:block">SUPER</small>':'')+'</span></div>'
 +'<nav class="nav">'+nav.map(n=>'<button class="nv '+(S.view===n[0]?'on':'')+'" data-nav="'+n[0]+'">'+I(n[1])+'<span>'+n[2]+'</span></button>').join('')+'</nav>'
 +'<div class="side-foot"><div class="ucard"><span class="ava" style="width:34px;height:34px;font-size:12px;background:hsl('+u.hue+' 60% 38%)">'+ini(u.name)+'</span>'
 +'<div class="un" style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(u.name)+'</div><div class="mono" style="font-size:9.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(sup?'ROOT ACCESS':esc(u.email))+'</div></div>'
@@ -538,11 +538,11 @@ $$('tr[data-rid]',v).forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.rid))}
 function exportData(kind){const u=S.user,forms=DB.forms.filter(f=>f.ownerId===u.id);
 const rs=DB.responses.filter(r=>forms.some(f=>f.id===r.formId)&&(S.respForm==='all'||r.formId===S.respForm)).sort((a,b)=>b.ts-a.ts);
 if(!rs.length){toast('Nothing to export yet','warn');return}
-if(kind==='json'){dl('formwright-responses.json',JSON.stringify(rs.map(r=>({form:(DB.forms.find(f=>f.id===r.formId)||{}).name,submittedAt:new Date(r.ts).toISOString(),source:r.source,answers:r.data})),null,2),'application/json');toast('JSON downloaded')}
+if(kind==='json'){dl('fomo-responses.json',JSON.stringify(rs.map(r=>({form:(DB.forms.find(f=>f.id===r.formId)||{}).name,submittedAt:new Date(r.ts).toISOString(),source:r.source,answers:r.data})),null,2),'application/json');toast('JSON downloaded')}
 else{const rows=[['Form','Submitted at','Source','Field','Answer']];
 rs.forEach(r=>{const f=DB.forms.find(x=>x.id===r.formId);
 f.fields.filter(x=>!['section','divider'].includes(x.type)).forEach(x=>rows.push([f.name,new Date(r.ts).toISOString(),r.source,x.label,flatVal(x,r.data[x.id])]))});
-dl('formwright-responses.csv',rows.map(row=>row.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');toast('CSV downloaded')}}
+dl('fomo-responses.csv',rows.map(row=>row.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');toast('CSV downloaded')}}
 function flatVal(f,v){if(v===''||v==null)return'';if(Array.isArray(v))return v.join('; ');
 if(typeof v==='object')return f.type==='file'?v.name:[v.street,v.city,v.zip,v.country].filter(Boolean).join(', ');return v}
 function valHTML(fd,v){if(v===''||v==null||(Array.isArray(v)&&!v.length))return '<span style="color:var(--line)">—</span>';
@@ -737,19 +737,19 @@ const p=PLANS[owner.plan||'starter'];
 const overCap=f.published&&curMonthCount(f.ownerId)>=p.resp;
 const paused=f.published&&!f.collecting;
 return '<div class="fill"><div class="fill-top">'
-+'<button class="btn btn-ghost sm" id="fback">'+I('back',15)+' '+(S.user?esc(S.user.name.split(' ')[0])+'’s dashboard':'Formwright')+'</button>'
++'<button class="btn btn-ghost sm" id="fback">'+I('back',15)+' '+(S.user?esc(S.user.name.split(' ')[0])+'’s dashboard':'FOMO')+'</button>'
 +'<span class="chip mono">'+I('lock',12)+' SECURE FORM</span></div>'
 +'<div class="pbar"><i id="pb"></i></div>'
 +(notLive?'<div class="fcard" style="text-align:center;padding:56px 30px"><div class="stamp">NOT LIVE YET</div><p class="hint" style="margin-top:18px">This form hasn’t been published by its owner.</p></div>'
 :'<div class="fcard" id="fcard">'
-+'<div class="fhead"><div><div class="eyebrow">'+esc(owner.name||'External form')+' · FORMWRIGHT.IO</div><h2 class="ftitle">'+esc(f.name)+'</h2></div>'
++'<div class="fhead"><div><div class="eyebrow">'+esc(owner.name||'External form')+' · FOMO.APP</div><h2 class="ftitle">'+esc(f.name)+'</h2></div>'
 +(f.published?'<span class="bdg bdg-live">Collecting</span>':'<span class="bdg bdg-draft">Preview</span>')+'</div>'
 +(f.desc?'<p class="fdesc">'+esc(f.desc)+'</p>':'<div style="margin-bottom:14px"></div>')
 +'<form id="fform" novalidate>'+f.fields.map(fillField).join('')+'</form>'
 +((paused||overCap)?'':'<button class="btn btn-dark" id="fsubmit" style="width:100%;justify-content:center;padding:14px;font-size:15px">'+I('check')+' Submit response</button>')
 +(overCap?'<p class="hint" style="margin-top:12px;color:var(--danger);font-weight:600">This form has reached its plan response limit.</p>':'')
 +(paused?'<div class="row" style="margin-top:12px;gap:10px"><span class="bdg bdg-warn">PAUSED</span><span class="hint">The owner turned off collection — try again later.</span></div>':'')
-+'</div><p class="mono" style="margin-top:16px;font-size:10px;color:var(--mut);letter-spacing:.16em">POWERED BY FORMWRIGHT</p>')}
++'</div><p class="mono" style="margin-top:16px;font-size:10px;color:var(--mut);letter-spacing:.16em">POWERED BY FOMO</p>')}
 function bindFill(){const f=curFill();if(!f)return;
 $('#fback').addEventListener('click',()=>{S.fillPreview=false;S.user?go(S.fillBack||'home'):go('login')});
 const onScroll=()=>{const d=document.documentElement;const p=d.scrollTop/((d.scrollHeight-d.clientHeight)||1);const b=$('#pb');if(b)b.style.width=Math.max(4,p*100)+'%'};

@@ -20,6 +20,7 @@ const state = {
   respForm: 'all',
   db: EMPTY_DB(),
   pub: null,
+  pubPath: '',
   modal: null,
   drawer: null,
   toasts: []
@@ -28,6 +29,50 @@ const state = {
 let version = 0;
 const listeners = new Set();
 let started = false;
+let navigateImpl = null;
+
+function setNavigator(fn) {
+  navigateImpl = fn;
+}
+
+function navigateTo(path, opts) {
+  if (navigateImpl && path) navigateImpl(path, opts);
+}
+
+function routeForView(v) {
+  switch (v) {
+    case 'landing': return '/';
+    case 'login': return state.authMode === 'register' ? '/register' : '/login';
+    case 'home': return '/app';
+    case 'forms': return '/app/forms';
+    case 'responses': return '/app/responses';
+    case 'settings': return '/app/settings';
+    case 'plan': return '/app/plan';
+    case 'builder': return state.bForm ? '/app/forms/' + state.bForm + '/builder' : '/app/forms';
+    case 'superhome': return '/admin';
+    case 'admins': return '/admin/admins';
+    case 'audit': return '/admin/audit';
+    case 'log': return '/admin/log';
+    case 'suspended': return '/suspended';
+    case 'fill': {
+      if (state.fillPreview) return state.fillForm ? '/preview/' + state.fillForm : '/';
+      const f = state.db.forms.find((x) => x.id === state.fillForm);
+      const owner = f && state.db.users.find((u) => u.id === f.ownerId);
+      if (f && owner && owner.orgSlug) {
+        return '/' + owner.orgSlug + '/' + (f.slug || slugify(f.name));
+      }
+      return state.fillForm ? '/f/' + state.fillForm : '/';
+    }
+    default: return '/';
+  }
+}
+
+function applyView(v) {
+  state.view = v;
+  state.drawer = null;
+  emit();
+  window.scrollTo(0, 0);
+}
 
 function emit() {
   version++;
@@ -81,6 +126,14 @@ function takeSnapshot() {
 function relinkUser() {
   const uid = state.user && state.user.id;
   state.user = state.db.users.find((u) => u.id === uid) || state.user;
+}
+
+function mergeUser(next) {
+  if (!next || !next.id) return;
+  state.user = state.user && state.user.id === next.id ? { ...state.user, ...next } : state.user;
+  const i = state.db.users.findIndex((u) => u.id === next.id);
+  if (i >= 0) state.db.users[i] = { ...state.db.users[i], ...next };
+  emit();
 }
 
 /* Works out what changed since the last sync and returns it (or null). Also advances the snapshot. */
@@ -179,13 +232,14 @@ function diffOps() {
 
 function sessionLost() {
   state.user = null;
-  state.view = 'login';
+  state.authMode = 'login';
   state.bForm = null;
   state.sel = null;
   state.db = EMPTY_DB();
   SNAP = null;
   PENDING_LOGS = [];
-  emit();
+  applyView('login');
+  navigateTo('/login', { replace: true });
   toast('Session expired — please sign in again', 'warn');
 }
 
@@ -301,19 +355,109 @@ function closeDrawer() {
 
 /* ================= ROUTER / QUERIES ================= */
 function go(v) {
-  if (v === 'login') {
-    state.pub = null;
-    if (location.pathname !== '/') history.replaceState(null, '', '/');
-  }
-  state.view = v;
-  state.drawer = null;
-  emit();
-  window.scrollTo(0, 0);
+  if (v === 'login') state.pub = null;
+  applyView(v);
+  navigateTo(routeForView(v));
 }
 
 function openAuth(mode = 'login') {
   state.authMode = mode === 'register' ? 'register' : 'login';
   go('login');
+}
+
+/* Applies a browser URL to the in-memory view (boot, back/forward, direct links). */
+function syncRoute(pathname) {
+  const raw = pathname || '/';
+  const p = raw !== '/' ? raw.replace(/\/+$/, '') : '/';
+
+  const legacy = p.match(/^\/f\/([A-Za-z0-9_-]+)$/);
+  if (legacy) {
+    if (state.pubPath !== p || state.view !== 'fill') openPublic(legacy[1]);
+    return;
+  }
+  const preview = p.match(/^\/preview\/([A-Za-z0-9_-]+)$/);
+  if (preview) {
+    if (!state.user) {
+      state.authMode = 'login';
+      applyView('login');
+      navigateTo('/login', { replace: true });
+      return;
+    }
+    const known = state.db.forms.find((f) => f.id === preview[1]);
+    if (known) {
+      state.fillForm = preview[1];
+      state.fillPreview = true;
+      state.pubPath = p;
+      if (state.view !== 'fill') applyView('fill');
+      return;
+    }
+    if (state.pubPath !== p || state.view !== 'fill') openPreview(preview[1]);
+    return;
+  }
+  const orgForm = p.match(/^\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)$/);
+  if (orgForm && validSlug(orgForm[1])) {
+    if (state.pubPath !== p || state.view !== 'fill') openPublicBySlug(orgForm[1], orgForm[2]);
+    return;
+  }
+
+  if (p === '/login' || p === '/register') {
+    if (state.user) {
+      const home = state.user.role === 'super' ? 'superhome' : 'home';
+      applyView(home);
+      navigateTo(routeForView(home), { replace: true });
+      return;
+    }
+    state.authMode = p === '/register' ? 'register' : 'login';
+    if (state.view !== 'login') applyView('login');
+    return;
+  }
+
+  if (!state.user) {
+    if (p.startsWith('/app') || p.startsWith('/admin') || p === '/suspended') {
+      state.authMode = 'login';
+      if (state.view !== 'login') applyView('login');
+      navigateTo('/login', { replace: true });
+      return;
+    }
+    if (state.view !== 'landing') applyView('landing');
+    return;
+  }
+
+  if (state.user.role === 'super' && ['/app', '/app/forms', '/app/responses', '/app/plan', '/app/settings'].includes(p)) {
+    applyView('superhome');
+    navigateTo('/admin', { replace: true });
+    return;
+  }
+  if (state.user.role !== 'super' && p.startsWith('/admin')) {
+    applyView('home');
+    navigateTo('/app', { replace: true });
+    return;
+  }
+  if (p === '/' || p === '/app') {
+    const home = state.user.role === 'super' ? 'superhome' : 'home';
+    applyView(home);
+    navigateTo(routeForView(home), { replace: true });
+    return;
+  }
+  if (p === '/app/forms') return applyView('forms');
+  if (p === '/app/responses') return applyView('responses');
+  if (p === '/app/settings') return applyView('settings');
+  if (p === '/app/plan') return applyView('plan');
+  const builder = p.match(/^\/app\/forms\/([A-Za-z0-9_-]+)\/builder$/);
+  if (builder) {
+    state.bForm = builder[1];
+    state.sel = null;
+    return applyView('builder');
+  }
+  if (p === '/admin') return applyView('superhome');
+  if (p === '/admin/admins') return applyView('admins');
+  if (p === '/admin/audit') return applyView('audit');
+  if (p === '/admin/log') return applyView('log');
+  if (p === '/suspended') return applyView('suspended');
+
+  const home = state.user.role === 'super' ? 'superhome' : 'home';
+  applyView(home);
+  navigateTo(routeForView(home), { replace: true });
 }
 
 function curForm() {
@@ -367,17 +511,18 @@ async function login(email, password) {
   const { user: u } = await API.req('POST', '/api/auth/login', { email, password });
   if (u.status === 'suspended') {
     state.user = u;
-    state.view = 'suspended';
-    emit();
+    applyView('suspended');
+    navigateTo('/suspended', { replace: true });
     toast('Account is suspended', 'err');
     return;
   }
   state.pub = null;
   await loadData();
   state.user = state.db.users.find((x) => x.id === u.id) || u;
-  state.view = u.role === 'super' ? 'superhome' : 'home';
   state.tabRole = u.role;
-  emit();
+  const home = u.role === 'super' ? 'superhome' : 'home';
+  applyView(home);
+  navigateTo(routeForView(home), { replace: true });
   toast('Welcome back, ' + u.name.split(' ')[0]);
 }
 
@@ -387,14 +532,13 @@ function logout() {
       .catch(() => {})
       .finally(() => {
         state.user = null;
-        state.view = 'login';
         state.authMode = 'login';
         state.bForm = null;
         state.sel = null;
         state.db = EMPTY_DB();
         SNAP = null;
         PENDING_LOGS = [];
-        emit();
+        go('login');
       });
   });
 }
@@ -417,26 +561,28 @@ async function boot() {
       const { user } = await API.req('GET', '/api/auth/me');
       if (user.status === 'suspended') {
         state.user = user;
-        state.view = 'suspended';
+        applyView('suspended');
+        navigateTo('/suspended', { replace: true });
         return;
       }
       await loadData();
       state.user = state.db.users.find((x) => x.id === user.id) || user;
-      state.view = user.role === 'super' ? 'superhome' : 'home';
       state.tabRole = user.role;
       const payment = new URLSearchParams(location.search).get('payment');
       if (payment) {
-        state.view = 'plan';
+        applyView('plan');
+        navigateTo('/app/plan', { replace: true });
         toast(
           payment === 'success' ? 'Payment received — your plan is active.' :
           payment === 'pending' ? 'Payment is being confirmed.' : 'Payment was not completed.',
           payment === 'success' ? 'ok' : 'err'
         );
-        history.replaceState(null, '', location.pathname);
+      } else {
+        syncRoute(location.pathname);
       }
     } catch (e) {
       state.user = null;
-      state.view = location.pathname === '/login' ? 'login' : 'landing';
+      syncRoute(location.pathname);
     }
   } finally {
     state.booted = true;
@@ -444,17 +590,18 @@ async function boot() {
   }
 }
 
-async function loadPublic(url) {
+async function loadPublic(url, preview = false) {
   try {
     const j = await API.req('GET', url);
     state.pub = { monthCount: j.monthCount, orgName: j.owner.orgName };
     state.db = { users: [j.owner], forms: [j.form], responses: [], log: [] };
     SNAP = null;
-    state.user = null;
     state.fillForm = j.form.id;
     state.fillSrc = new URLSearchParams(location.search).get('src') === 'qr' ? 'qr' : 'link';
-    state.fillPreview = false;
+    state.fillPreview = preview;
+    state.pubPath = location.pathname;
     state.view = 'fill';
+    if (!preview) state.user = null;
     emit();
   } catch (e) {
     history.replaceState(null, '', '/');
@@ -470,6 +617,10 @@ async function openPublic(fid) {
 
 async function openPublicBySlug(org, slug) {
   return loadPublic('/api/public/org/' + encodeURIComponent(org) + '/forms/' + encodeURIComponent(slug));
+}
+
+async function openPreview(fid) {
+  return loadPublic('/api/public/forms/' + encodeURIComponent(fid), true);
 }
 
 /* ================= FORMS ================= */
@@ -611,6 +762,16 @@ function setFormTheme(patch) {
   f.theme = { ...(f.theme || {}), ...patch };
   save();
   emit();
+}
+
+function setPreset(preset) {
+  const f = curForm();
+  if (!f || !preset) return;
+  f.accent = preset.accent;
+  f.theme = { ...(f.theme || {}), ...preset.theme, preset: preset.id };
+  save();
+  emit();
+  toast(preset.name + ' theme applied');
 }
 
 function setAccent(t) {
@@ -778,6 +939,7 @@ function previewForm() {
   state.fillSrc = 'link';
   state.fillBack = ro ? 'audit' : 'forms';
   state.fillPreview = true;
+  state.pubPath = '/preview/' + f.id;
   go('fill');
 }
 
@@ -803,6 +965,7 @@ function openFillFromShare(fid, src) {
   state.fillSrc = src;
   state.fillBack = state.user.role === 'super' ? 'audit' : 'forms';
   state.fillPreview = !f.published;
+  state.pubPath = routeForView('fill');
   closeModal();
   go('fill');
 }
@@ -924,8 +1087,9 @@ async function submitResponse(fid, data, source) {
 
 function leaveFill() {
   state.fillPreview = false;
+  state.pubPath = '';
   if (state.user) go(state.fillBack || 'home');
-  else go('login');
+  else go('landing');
 }
 
 /* ================= EXPORTS / INIT ================= */
@@ -949,8 +1113,11 @@ export const store = {
   emit,
   go,
   openAuth,
+  setNavigator,
+  syncRoute,
   login,
   logout,
+  mergeUser,
   boot,
   openPublic,
   openPublicBySlug,
@@ -981,6 +1148,7 @@ export const store = {
   setFormName,
   updateFormProp,
   setFormTheme,
+  setPreset,
   setAccent,
   toggleBuilderPublish,
   togglePropsCollecting,

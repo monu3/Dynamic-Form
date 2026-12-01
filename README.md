@@ -1,8 +1,24 @@
-# Formwright — full-stack app
+# FOMO — full-stack app
 
 React (Vite) + Node/Express + PostgreSQL (Prisma). The UI is your `formwright.html` demo, unchanged;
 what's new is a real backend: server-side login, data in Postgres, plan limits enforced on the server,
-and a public form page at `/f/<form-id>`.
+and public form pages at `/<organization>/<form>`.
+
+## URLs
+
+React Router drives the app with real browser URLs:
+
+| URL | Page |
+|---|---|
+| `/` | Public landing page |
+| `/login`, `/register` | Admin auth |
+| `/app` | Admin overview |
+| `/app/forms`, `/app/responses`, `/app/plan` | Admin workspace |
+| `/app/settings` | Organization banner and workspace details |
+| `/app/forms/:id/builder` | Form builder |
+| `/preview/:id` | Signed-in form preview |
+| `/:organization/:form` | Published public form |
+| `/admin`, `/admin/admins`, `/admin/audit`, `/admin/log` | Superuser control room |
 
 ## Run it (development)
 
@@ -18,7 +34,7 @@ Open http://localhost:3000 and sign in with one of the demo logins (shown on the
 
 | Role | Email | Password |
 |---|---|---|
-| Superuser | super@formwright.io | super123 |
+| Superuser | super@fomo.app | super123 |
 | Admin (Pro) | avery@studio.co | demo123 |
 | Admin (Starter) | noah@coastal.io | demo123 |
 | Admin (Scale) | mira@loop.agency | demo123 |

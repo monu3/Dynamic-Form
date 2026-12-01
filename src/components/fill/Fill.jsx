@@ -5,6 +5,8 @@ import { Icon } from '../../lib/icons.jsx';
 import { confetti } from '../../lib/confetti.js';
 import { API } from '../../lib/api.js';
 import FillField from './FillField.jsx';
+import FormHeader from '../common/FormHeader.jsx';
+import { themeClass } from '../../lib/presets.js';
 
 function defaultValue(fd) {
   switch (fd.type) {
@@ -109,21 +111,35 @@ export default function Fill() {
     return () => removeEventListener('scroll', onScroll);
   }, []);
 
+  const redirectUrl = f && f.theme && f.theme.redirectUrl;
+  useEffect(() => {
+    if (!submitted || !redirectUrl) return;
+    let target = null;
+    try {
+      const u = new URL(redirectUrl);
+      if (u.protocol === 'http:' || u.protocol === 'https:') target = u.href;
+    } catch (e) {}
+    if (!target) return;
+    const t = setTimeout(() => window.location.assign(target), 4000);
+    return () => clearTimeout(t);
+  }, [submitted, redirectUrl]);
+
   if (!f) return null;
 
   const owner = state.db.users.find((u) => u.id === f.ownerId) || {};
   const theme = f.theme || {};
-  const overlay = Math.max(0, Math.min(80, theme.overlay ?? 35)) / 100;
-  const fillStyle = theme.background
-    ? {
-        backgroundImage: `linear-gradient(rgba(10,8,6,${overlay}), rgba(10,8,6,${overlay})), url("${theme.background}")`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
-      }
-    : undefined;
   const cardStyle =
     theme.layout === 'wide' ? { maxWidth: 920 } : theme.layout === 'boxed' ? { maxWidth: 760 } : undefined;
+  const thanksStyle = theme.thanksStyle || 'classic';
+  const thanksTitle =
+    theme.thanksTitle ||
+    (thanksStyle === 'celebration' ? 'You’re all set!' : thanksStyle === 'minimal' ? 'Thanks — we got it.' : 'Response sent.');
+  const thanksBody =
+    theme.thanksBody ||
+    f.submitNote ||
+    'Thanks — your response has been recorded and delivered to the owner’s dashboard.';
+  const shareUrl =
+    owner.orgSlug && f.slug ? location.origin + '/' + owner.orgSlug + '/' + f.slug : '';
   const notLive = !f.published && !state.fillPreview;
   const p = PLANS[owner.plan || 'starter'];
   const overCap = f.published && app.curMonthCount(f.ownerId) >= p.resp;
@@ -193,10 +209,10 @@ export default function Fill() {
   const back = () => app.leaveFill();
 
   return (
-    <div className="fill" style={fillStyle}>
+    <div className={'fill ' + themeClass(theme)} style={{ '--acc': f.accent }}>
       <div className="fill-top">
         <button className="btn btn-ghost sm" onClick={back}>
-          <Icon name="back" size={15} /> {state.user ? state.user.name.split(' ')[0] + '’s dashboard' : 'Formwright'}
+          <Icon name="back" size={15} /> {state.user ? state.user.name.split(' ')[0] + '’s dashboard' : 'FOMO'}
         </button>
         <span className="chip mono">
           <Icon name="lock" size={12} /> SECURE FORM
@@ -207,24 +223,69 @@ export default function Fill() {
       </div>
 
       {notLive ? (
-        <div className="fcard" style={{ textAlign: 'center', padding: '56px 30px' }}>
-          <div className="stamp">NOT LIVE YET</div>
-          <p className="hint" style={{ marginTop: 18 }}>
-            This form hasn’t been published by its owner.
-          </p>
+        <div className="fcard" style={{ ...(cardStyle || {}), padding: 0, overflow: 'hidden' }}>
+          <FormHeader form={f} owner={owner} />
+          <div className="fbody" style={{ textAlign: 'center', padding: '34px 30px 42px' }}>
+            <div className="stamp">NOT LIVE YET</div>
+            <p className="hint" style={{ marginTop: 18 }}>
+              This form hasn’t been published by its owner.
+            </p>
+          </div>
         </div>
       ) : (
         <>
-          <div className="fcard" id="fcard" style={cardStyle}>
+          <div
+            className={'fcard' + (theme.layout === 'split' && !submitted ? ' split-layout' : '')}
+            id="fcard"
+            style={{ ...(cardStyle || {}), padding: 0, overflow: 'hidden' }}
+          >
             {submitted ? (
-              <div style={{ textAlign: 'center', padding: '30px 10px 10px' }}>
-                <div className="stamp stampd">RECEIVED ✓</div>
+              <div className={'fbody thanks thanks-' + thanksStyle} style={{ textAlign: 'center', padding: '40px 24px 24px' }}>
+                {thanksStyle === 'celebration' ? (
+                  <div className="thanks-mark">🎉</div>
+                ) : (
+                  <div className="stamp stampd">RECEIVED ✓</div>
+                )}
                 <h2 className="ftitle" style={{ marginTop: 24 }}>
-                  Response sent.
+                  {thanksTitle}
                 </h2>
                 <p className="fdesc" style={{ margin: '10px auto 0', maxWidth: '38ch' }}>
-                  {f.submitNote || 'Thanks — your response has been recorded and delivered to the owner’s dashboard.'}
+                  {thanksBody}
                 </p>
+                {thanksStyle === 'redirect' && theme.redirectUrl ? (
+                  <a className="btn btn-dark" style={{ marginTop: 18 }} href={theme.redirectUrl}>
+                    Continue <Icon name="chev" size={14} />
+                  </a>
+                ) : null}
+                {theme.thanksShare && shareUrl ? (
+                  <div className="thanks-share">
+                    <span className="lbl">Share this form</span>
+                    <div className="row" style={{ justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <a
+                        className="btn btn-ghost sm"
+                        href={'https://wa.me/?text=' + encodeURIComponent(f.name + ' — ' + shareUrl)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        WhatsApp
+                      </a>
+                      <a
+                        className="btn btn-ghost sm"
+                        href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Facebook
+                      </a>
+                      <button
+                        className="btn btn-ghost sm"
+                        onClick={() => navigator.clipboard && navigator.clipboard.writeText(shareUrl)}
+                      >
+                        Copy link
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
                 <div
                   className="row"
                   style={{ justifyContent: 'center', gap: 10, marginTop: 26, flexWrap: 'wrap' }}
@@ -248,30 +309,26 @@ export default function Fill() {
               </div>
             ) : (
               <>
-                <div className="fhead">
-                  <div>
-                    <div className="eyebrow">{owner.name || 'External form'} · FORMWRIGHT.IO</div>
-                    <h2 className="ftitle">{f.name}</h2>
-                  </div>
-                  {f.published ? (
-                    <span className="bdg bdg-live">Collecting</span>
-                  ) : (
-                    <span className="bdg bdg-draft">Preview</span>
-                  )}
-                </div>
-                {f.desc ? <p className="fdesc">{f.desc}</p> : <div style={{ marginBottom: 14 }} />}
+                <FormHeader form={f} owner={owner} />
+                <div className="fbody">
                 <form id="fform" noValidate onSubmit={(e) => e.preventDefault()}>
-                  {f.fields.map((fd) => (
-                    <FillField
-                      key={fd.id}
-                      fd={fd}
-                      value={getVal(fd)}
-                      onChange={(v) => setAnswers((a) => ({ ...a, [fd.id]: v }))}
-                      error={errors[fd.id]}
-                      shake={shakeId === fd.id}
-                      formId={f.id}
-                    />
-                  ))}
+                  <div className="ff-grid">
+                    {f.fields.map((fd) => {
+                      const half = fd.width === 'half' && !['section', 'divider'].includes(fd.type);
+                      return (
+                        <div className={'ff-cell ' + (half ? 'half' : 'full')} key={fd.id}>
+                          <FillField
+                            fd={fd}
+                            value={getVal(fd)}
+                            onChange={(v) => setAnswers((a) => ({ ...a, [fd.id]: v }))}
+                            error={errors[fd.id]}
+                            shake={shakeId === fd.id}
+                            formId={f.id}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </form>
                 {paused || overCap ? null : (
                   <button
@@ -295,6 +352,7 @@ export default function Fill() {
                     <span className="hint">The owner turned off collection — try again later.</span>
                   </div>
                 ) : null}
+                </div>
               </>
             )}
           </div>
@@ -302,7 +360,7 @@ export default function Fill() {
             className="mono"
             style={{ marginTop: 16, fontSize: 10, color: 'var(--mut)', letterSpacing: '.16em' }}
           >
-            POWERED BY FORMWRIGHT
+            POWERED BY FOMO
           </p>
         </>
       )}

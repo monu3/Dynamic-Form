@@ -17,6 +17,7 @@ model User {
   planExpiresAt   DateTime?
   orgName         String?
   orgSlug         String?   @unique // first segment of the public form URL
+  bannerImage     String? // organization-wide form header banner
   phone           String?
   termsVersion    String?
   termsAcceptedAt DateTime?

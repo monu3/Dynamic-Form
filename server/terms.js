@@ -7,7 +7,7 @@ export const termsDocument = {
   sections: [
     {
       heading: '1. Who we are',
-      body: 'Formwright is a form building and response collection service operated from Nepal. These terms govern your use of the website, the admin dashboard, and the public forms you publish.'
+      body: 'FOMO is a form building and response collection service operated from Nepal. These terms govern your use of the website, the admin dashboard, and the public forms you publish.'
     },
     {
       heading: '2. Your account',
@@ -31,11 +31,11 @@ export const termsDocument = {
     },
     {
       heading: '7. Changes and termination',
-      body: 'We may update these terms; the current version and its effective date are always shown at registration. Continuing to use Formwright after an update means you accept the new version. You may stop using the service at any time; sections about ownership, payments already made, and liability survive termination.'
+      body: 'We may update these terms; the current version and its effective date are always shown at registration. Continuing to use FOMO after an update means you accept the new version. You may stop using the service at any time; sections about ownership, payments already made, and liability survive termination.'
     },
     {
       heading: '8. Contact',
-      body: 'Questions, privacy requests, and billing disputes can be sent to support@formwright.app. These terms are governed by the laws of Nepal.'
+      body: 'Questions, privacy requests, and billing disputes can be sent to support@fomo.app. These terms are governed by the laws of Nepal.'
     }
   ]
 };

@@ -53,7 +53,7 @@ export default function Register({ onBack }) {
         termsVersion: terms ? terms.version : undefined
       });
       await app.login(form.email.trim(), form.password);
-      app.toast('Account created — welcome to Formwright');
+      app.toast('Account created — welcome to FOMO');
     } catch (e) {
       app.toast(e.message || 'Could not create the account', 'err');
       setBusy(false);

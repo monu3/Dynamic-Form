@@ -16,11 +16,11 @@ const ALLOWED_TYPES = new Set([
 const slug = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'item';
 const shortId = (value) => String(value || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
 
-// Every admin gets their own tree: formwright/<admin>/<form>.
+// Every admin gets their own tree: fomo/<admin>/<form>.
 export function buildUploadFolder(owner, form) {
   const admin = slug(owner.name) + '-' + shortId(owner.id);
   const formName = slug(form.name) + '-' + shortId(form.id);
-  return 'formwright/' + admin + '/' + formName;
+  return 'fomo/' + admin + '/' + formName;
 }
 
 export function isCloudinaryUrl(value) {
@@ -64,7 +64,7 @@ export async function uploadToCloudinary(cfg, { dataUrl, name, folder }) {
   if (!isCloudinaryConfigured(cfg)) throw new HttpError(503, 'File uploads are not configured on this server.');
   const { mime, buffer } = readDataUrl(dataUrl);
   const filename = typeof name === 'string' && name.trim() ? name.trim().slice(0, 200) : 'upload';
-  const targetFolder = typeof folder === 'string' && folder ? folder : 'formwright';
+  const targetFolder = typeof folder === 'string' && folder ? folder : 'fomo';
   const timestamp = Math.floor(Date.now() / 1000);
   const signedParams = { folder: targetFolder, timestamp };
   const form = new FormData();

@@ -47,7 +47,7 @@ export default function Responses() {
     }
     if (kind === 'json') {
       dl(
-        'formwright-responses.json',
+        'fomo-responses.json',
         JSON.stringify(
           rsx.map((r) => ({
             form: (state.db.forms.find((f) => f.id === r.formId) || {}).name,
@@ -70,7 +70,7 @@ export default function Responses() {
           .forEach((x) => rows.push([f.name, new Date(r.ts).toISOString(), r.source, x.label, flatVal(x, r.data[x.id])]));
       });
       dl(
-        'formwright-responses.csv',
+        'fomo-responses.csv',
         rows.map((row) => row.map((v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n'),
         'text/csv'
       );

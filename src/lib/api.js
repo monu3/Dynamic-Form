@@ -36,6 +36,18 @@ export const API = {
     });
     return API.uploadDataUrl(dataUrl, file.name, formId);
   },
+  async uploadOrgBanner(file) {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read that file'));
+      reader.readAsDataURL(file);
+    });
+    return API.req('POST', '/api/org/banner', { dataUrl, name: file.name });
+  },
+  removeOrgBanner() {
+    return API.req('DELETE', '/api/org/banner');
+  },
   req(method, url, obj) {
     return API.raw(method, url, obj !== undefined ? JSON.stringify(obj) : null);
   }

@@ -27,6 +27,10 @@ export function sanitizeFields(arr) {
     if (f.min === null || (typeof f.min === 'number' && Number.isFinite(f.min))) o.min = f.min;
     if (typeof f.max === 'number' && Number.isFinite(f.max)) o.max = f.max;
     if (typeof f.prefix === 'string') o.prefix = str(f.prefix, 3);
+    if (f.width === 'half' || f.width === 'full') o.width = f.width;
+    if (f.type === 'section' && ['plain', 'tinted', 'line'].includes(f.sectionStyle)) {
+      o.sectionStyle = f.sectionStyle;
+    }
     return o;
   });
 }
@@ -34,14 +38,33 @@ export function sanitizeFields(arr) {
 function sanitizeTheme(t) {
   if (!t || typeof t !== 'object' || Array.isArray(t)) return {};
   const out = {};
-  if (typeof t.background === 'string' && t.background) {
-    if (!isCloudinaryUrl(t.background)) throw bad('Background must be an uploaded image');
-    out.background = str(t.background, 600);
+  if (typeof t.headerText === 'string') out.headerText = str(t.headerText, 120);
+  if (typeof t.headerImage === 'string' && t.headerImage) {
+    if (!isCloudinaryUrl(t.headerImage)) throw bad('Header image must be an uploaded image');
+    out.headerImage = str(t.headerImage, 600);
   }
-  if (typeof t.overlay === 'number' && t.overlay >= 0 && t.overlay <= 80) {
-    out.overlay = Math.round(t.overlay);
+  if (['card', 'wide', 'boxed', 'split'].includes(t.layout)) out.layout = t.layout;
+  if (typeof t.preset === 'string') out.preset = str(t.preset, 40);
+  if (['solid', 'gradient', 'grid', 'dots', 'geometric'].includes(t.headerStyle)) out.headerStyle = t.headerStyle;
+  if (['white', 'paper', 'tint'].includes(t.surface)) out.surface = t.surface;
+  if (['sharp', 'soft', 'round'].includes(t.radius)) out.radius = t.radius;
+  if (['flat', 'soft', 'hard'].includes(t.shadow)) out.shadow = t.shadow;
+  if (['compact', 'comfortable', 'spacious'].includes(t.density)) out.density = t.density;
+  if (['modern', 'editorial', 'mono'].includes(t.font)) out.font = t.font;
+
+  if (['classic', 'celebration', 'minimal', 'redirect'].includes(t.thanksStyle)) out.thanksStyle = t.thanksStyle;
+  if (typeof t.thanksTitle === 'string') out.thanksTitle = str(t.thanksTitle, 120);
+  if (typeof t.thanksBody === 'string') out.thanksBody = str(t.thanksBody, 500);
+  if (t.thanksShare === true || t.thanksShare === false) out.thanksShare = t.thanksShare;
+  if (typeof t.redirectUrl === 'string' && t.redirectUrl) {
+    try {
+      const u = new URL(t.redirectUrl);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('bad protocol');
+      out.redirectUrl = str(t.redirectUrl, 600);
+    } catch (e) {
+      throw bad('Redirect URL must start with http:// or https://');
+    }
   }
-  if (['card', 'wide', 'boxed'].includes(t.layout)) out.layout = t.layout;
   return out;
 }
 

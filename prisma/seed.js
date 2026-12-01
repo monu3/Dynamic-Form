@@ -9,7 +9,7 @@ const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 function seed(){const d=Date.now(),H=36e5,D=864e5;
 const users=[
-{id:'u_sup',role:'super',name:'Monu Siddiki',email:'super@formwright.io',pass:'super123',status:'active',hue:158,createdAt:d-200*D},
+{id:'u_sup',role:'super',name:'Monu Siddiki',email:'super@fomo.app',pass:'super123',status:'active',hue:158,createdAt:d-200*D},
 {id:'u_av',role:'admin',name:'Avery Chen',email:'avery@studio.co',pass:'demo123',plan:'pro',status:'active',hue:16,createdAt:d-90*D},
 {id:'u_no',role:'admin',name:'Noah Patel',email:'noah@coastal.io',pass:'demo123',plan:'starter',status:'active',hue:210,createdAt:d-40*D},
 {id:'u_mi',role:'admin',name:'Mira Solberg',email:'mira@loop.agency',pass:'demo123',plan:'scale',status:'active',hue:330,createdAt:d-120*D},
@@ -63,7 +63,7 @@ async function main() {
   const hadUsers = (await prisma.user.count()) > 0;
 
   if (minimal) {
-    const email = (process.env.SUPER_EMAIL || 'super@formwright.io').toLowerCase();
+    const email = (process.env.SUPER_EMAIL || 'super@fomo.app').toLowerCase();
     await prisma.user.upsert({
       where: { email },
       update: {},
@@ -111,7 +111,7 @@ async function main() {
       data: log.map((l) => ({ ts: new Date(l.ts), text: l.text, actorId: l.actor === 'sys' ? null : l.actor }))
     });
   }
-  console.log('Demo data seeded. Logins:\n  super@formwright.io / super123\n  avery@studio.co / demo123\n  noah@coastal.io / demo123\n  mira@loop.agency / demo123\n  leo@bright.co / demo123 (suspended)');
+  console.log('Demo data seeded. Logins:\n  super@fomo.app / super123\n  avery@studio.co / demo123\n  noah@coastal.io / demo123\n  mira@loop.agency / demo123\n  leo@bright.co / demo123 (suspended)');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());
