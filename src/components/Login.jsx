@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../store/store.js";
+import { API } from "../lib/api.js";
 import { Icon, Logo } from "../lib/icons.jsx";
 import Register from "./Register.jsx";
 
@@ -27,6 +28,32 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsVerify, setNeedsVerify] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    const verified = new URLSearchParams(location.search).get("verified");
+    if (!verified) return;
+    app.toast(
+      verified === "1" ? "Email verified — you can sign in now." : "That verification link is invalid or expired.",
+      verified === "1" ? "ok" : "err",
+    );
+    history.replaceState(null, "", "/login");
+  }, [app]);
+
+  const resend = async () => {
+    const em = email.trim();
+    if (!em || resending) return;
+    setResending(true);
+    try {
+      await API.resendVerification(em);
+      app.toast("Verification email sent");
+    } catch (e) {
+      app.toast(e.message || "Could not resend the email", "err");
+    } finally {
+      setResending(false);
+    }
+  };
 
   const doLogin = async () => {
     const em = email.trim();
@@ -39,6 +66,7 @@ export default function Login() {
     try {
       await app.login(em, pw);
     } catch (e) {
+      setNeedsVerify(e.status === 403);
       app.toast(
         e.status === 401
           ? "Wrong email or password"
@@ -248,6 +276,16 @@ export default function Login() {
                 </>
               )}
             </button>
+            {needsVerify ? (
+              <button
+                className="btn btn-ghost"
+                style={{ width: "100%", justifyContent: "center", marginTop: 10 }}
+                disabled={resending}
+                onClick={resend}
+              >
+                {resending ? "Sending…" : "Resend verification email"}
+              </button>
+            ) : null}
             <button
               className="btn btn-ghost"
               style={{ width: "100%", justifyContent: "center", marginTop: 10 }}

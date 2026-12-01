@@ -11,6 +11,7 @@ export const serializeUser = (u) => {
     orgSlug: u.orgSlug || '',
     bannerImage: u.bannerImage || '',
     phone: u.phone || '',
+    emailVerified: u.emailVerified !== false,
     status: u.status,
     hue: u.hue,
     createdAt: u.createdAt.getTime()

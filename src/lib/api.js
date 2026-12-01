@@ -24,6 +24,9 @@ export const API = {
   register(payload) {
     return API.req('POST', '/api/auth/register', payload);
   },
+  resendVerification(email) {
+    return API.req('POST', '/api/auth/resend-verification', { email });
+  },
   uploadDataUrl(dataUrl, name, formId) {
     return API.req('POST', '/api/uploads', { dataUrl, name, formId });
   },
