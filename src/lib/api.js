@@ -1,5 +1,7 @@
 /* ================= DATA LAYER (REST API) ================= */
-const API_BASE = String(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const API_BASE = String(
+  (typeof window !== 'undefined' && window.__FOMO_API_URL__) || import.meta.env.VITE_API_URL || ''
+).replace(/\/+$/, '');
 const apiUrl = (url) => (/^https?:\/\//i.test(url) ? url : API_BASE + url);
 
 export const API = {

@@ -15,7 +15,11 @@
     "db:seed:minimal": "node prisma/seed.js",
     "db:reset": "prisma migrate reset",
     "db:seed:demo": "node prisma/seed.js --demo",
-    "db:clean-demo": "node scripts/clean-demo.js"
+    "db:clean-demo": "node scripts/clean-demo.js",
+    "docker:up": "docker compose --env-file .env.docker up --build -d",
+    "docker:down": "docker compose --env-file .env.docker down",
+    "docker:logs": "docker compose --env-file .env.docker logs -f",
+    "docker:build": "docker compose --env-file .env.docker build"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

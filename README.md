@@ -53,6 +53,15 @@ Open http://localhost:3000. The superuser email and password come from `SUPER_EM
 Public form links look like `http://localhost:3000/<organization>/<form>` (add `?src=qr` to record
 the response as a QR scan — the QR code in the Share dialog already does this).
 
+## Run it (Docker, isolated frontend + API)
+
+See [DEPLOYMENT.md](DEPLOYMENT.md). Postgres is external and managed separately.
+
+```bash
+cp .env.docker.example .env.docker
+npm run docker:up
+```
+
 ## Run it (production, single process)
 
 ```bash
