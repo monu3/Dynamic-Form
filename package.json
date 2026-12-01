@@ -11,9 +11,11 @@
     "start": "NODE_ENV=production node server/index.js",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "prisma db seed",
-    "db:seed:minimal": "node prisma/seed.js --minimal",
-    "db:reset": "prisma migrate reset"
+    "db:seed": "node prisma/seed.js",
+    "db:seed:minimal": "node prisma/seed.js",
+    "db:reset": "prisma migrate reset",
+    "db:seed:demo": "node prisma/seed.js --demo",
+    "db:clean-demo": "node scripts/clean-demo.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

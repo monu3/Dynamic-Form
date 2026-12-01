@@ -7,24 +7,15 @@ import Register from "./Register.jsx";
 const CHIPS = [
   ["date field", "92px", "6%", -4, 0],
   ["upload", "88px", "58%", 3, 1.2],
-  ["signature", "90px", "14%", -3, 0.6],
   ["rating ★", "90px", "74%", 2, 1.8],
   ["qr code", "90px", "88%", -5, 0.3],
   ["switch", "90px", "38%", 4, 2.2],
   ["address", "92px", "3%", 2, 2.8],
 ];
 
-const DEMO = [
-  ["⚡ super@fomo.app / super123", "super@fomo.app", "super123"],
-  ["🎨 avery@studio.co / demo123", "avery@studio.co", "demo123"],
-  ["📋 noah@coastal.io / demo123", "noah@coastal.io", "demo123"],
-  ["🚫 leo@bright.co (suspended)", "leo@bright.co", "demo123"],
-];
-
 export default function Login() {
   const app = useApp();
   const [mode, setMode] = useState(app.state.authMode === "register" ? "register" : "login");
-  const [tabRole, setTabRole] = useState(app.state.tabRole);
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [busy, setBusy] = useState(false);
@@ -209,28 +200,21 @@ export default function Login() {
             />
           ) : (
           <div className="lg-auth">
-            <div className="tabs">
-              <button
-                className={"tab " + (tabRole === "admin" ? "on" : "")}
-                onClick={() => setTabRole("admin")}
-              >
-                <Icon name="users" size={15} /> Admin
-              </button>
-              <button
-                className={"tab " + (tabRole === "super" ? "on" : "")}
-                onClick={() => setTabRole("super")}
-              >
-                <Icon name="crown" size={15} /> Superuser
-              </button>
-            </div>
+            <div className="eyebrow">Workspace access</div>
+            <h2 className="disp" style={{ fontSize: 24, margin: "4px 0 16px" }}>
+              Sign in to FOMO
+            </h2>
             <div className="fld">
-              <label className="lbl">Email</label>
+              <label className="lbl">
+                Email <span className="req">*</span>
+              </label>
               <input
                 className="inp"
                 id="lgEmail"
                 type="email"
                 placeholder="you@company.com"
-                autoComplete="off"
+                autoComplete="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => {
@@ -240,12 +224,16 @@ export default function Login() {
               />
             </div>
             <div className="fld">
-              <label className="lbl">Password</label>
+              <label className="lbl">
+                Password <span className="req">*</span>
+              </label>
               <input
                 className="inp"
                 id="lgPass"
                 type="password"
                 placeholder="••••••••"
+                autoComplete="current-password"
+                required
                 value={pass}
                 onChange={(e) => setPass(e.target.value)}
                 onKeyDown={(e) => {
@@ -287,7 +275,7 @@ export default function Login() {
               </button>
             ) : null}
             <button
-              className="btn btn-ghost"
+              className="btn btn-dark"
               style={{ width: "100%", justifyContent: "center", marginTop: 10 }}
               onClick={() => {
                 setMode("register");
@@ -296,24 +284,6 @@ export default function Login() {
             >
               Create an account <Icon name="plus" size={14} />
             </button>
-            <div className="lg-demo-chips">
-              {DEMO.map((d) => (
-                <span
-                  key={d[1]}
-                  className="dchip"
-                  onClick={() => {
-                    setEmail(d[1]);
-                    setPass(d[2]);
-                  }}
-                >
-                  {d[0]}
-                </span>
-              ))}
-            </div>
-            <div className="lg-foot">
-              <Icon name="lock" size={12} /> SECURE SESSION — DATA IS STORED IN
-              POSTGRES VIA THE EXPRESS API.
-            </div>
           </div>
           )}
         </div>

@@ -57,12 +57,13 @@ const log=[
 return{users,forms,responses,log}}
 
 const prisma = new PrismaClient();
-const minimal = process.argv.includes('--minimal');
+const demo = process.argv.includes('--demo');
 
 async function main() {
   const hadUsers = (await prisma.user.count()) > 0;
 
-  if (minimal) {
+  // Production default: only the superuser. Demo accounts are opt-in with --demo.
+  if (!demo) {
     const email = (process.env.SUPER_EMAIL || 'super@fomo.app').toLowerCase();
     await prisma.user.upsert({
       where: { email },

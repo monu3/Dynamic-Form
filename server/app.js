@@ -5,12 +5,13 @@ import cookieParser from 'cookie-parser';
 import { authKit } from './auth.js';
 import { publicRouter } from './public.js';
 import { bootstrap, applySync } from './data.js';
-import { ah, rateLimit, HttpError, isId } from './util.js';
+import { ah, rateLimit, HttpError, isId, str, EMAIL_RE, bad } from './util.js';
 import { uploadToCloudinary, buildUploadFolder } from './uploads.js';
 import { createCheckout, decodeCallback, checkStatus, fulfillOrder, esewaHelpers } from './esewa.js';
 import { termsDocument } from './terms.js';
 import { serializeUser } from './serialize.js';
 import { slugify } from './slug.js';
+import { sendContactEmail } from './mailer.js';
 
 export function createApp(prisma, cfg, { distDir } = {}) {
   const app = express();
@@ -130,6 +131,21 @@ export function createApp(prisma, cfg, { distDir } = {}) {
 
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
   app.get('/api/terms', (_req, res) => res.json(termsDocument));
+  app.post('/api/contact', rateLimit(5, 10 * 60_000), ah(async (req, res) => {
+    const b = req.body || {};
+    // Hidden honeypot: bots that fill it get a successful-looking response.
+    if (b.website) return res.json({ ok: true });
+    const name = str(b.name, 120).trim();
+    const email = str(b.email, 200).trim().toLowerCase();
+    const subject = str(b.subject, 160).trim();
+    const message = str(b.message, 5000).trim();
+    if (!name) throw bad('Your name is required');
+    if (!EMAIL_RE.test(email)) throw bad('Enter a valid email address');
+    if (message.length < 10) throw bad('Please write a slightly longer message');
+    const result = await sendContactEmail(cfg, { name, email, subject, message });
+    if (!result.sent) throw new HttpError(503, 'The contact email service is unavailable. Please email us directly.');
+    res.json({ ok: true });
+  }));
   app.use('/api/auth', authRouter);
   app.use('/api/public', publicRouter(prisma, optionalAuth));
 

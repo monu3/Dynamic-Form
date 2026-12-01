@@ -37,6 +37,7 @@ export function loadConfig(env = process.env) {
     trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) || 1 : false,
     defaultPassword: env.DEFAULT_PASSWORD || 'demo123',
     appUrl: (env.APP_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+    contactEmail: env.CONTACT_EMAIL || 'monu9800564411@gmail.com',
     apiPublicUrl: (env.API_PUBLIC_URL || env.APP_URL || 'http://localhost:3000').replace(/\/+$/, ''),
     corsOrigins: (env.CORS_ORIGINS || '')
       .split(',')

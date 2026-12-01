@@ -5,6 +5,50 @@ export function isMailConfigured(cfg) {
 }
 
 // Sends the verification link. Failures are reported, never thrown into the signup request.
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+export async function sendContactEmail(cfg, { name, email, subject, message }) {
+  if (!isMailConfigured(cfg)) return { sent: false, reason: 'not-configured' };
+  const transport = nodemailer.createTransport({
+    host: cfg.smtp.host,
+    port: cfg.smtp.port,
+    secure: cfg.smtp.secure,
+    auth: { user: cfg.smtp.user, pass: cfg.smtp.pass },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000
+  });
+  try {
+    await transport.sendMail({
+      from: cfg.smtp.from,
+      to: cfg.contactEmail,
+      replyTo: email,
+      subject: '[FOMO Contact] ' + (subject || 'New message from ' + name),
+      text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+      html: `
+        <div style="font-family:Inter,Arial,sans-serif;max-width:620px;margin:0 auto;padding:24px;color:#191A1E">
+          <h2 style="margin:0 0 4px">New FOMO contact message</h2>
+          <p style="color:#5C5F68;margin:0 0 20px">Reply directly to this email to reach the sender.</p>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:18px">
+            <tr><td style="padding:6px 0;color:#5C5F68;width:80px">Name</td><td style="padding:6px 0;font-weight:700">${esc(name)}</td></tr>
+            <tr><td style="padding:6px 0;color:#5C5F68">Email</td><td style="padding:6px 0">${esc(email)}</td></tr>
+            <tr><td style="padding:6px 0;color:#5C5F68">Subject</td><td style="padding:6px 0">${esc(subject || '—')}</td></tr>
+          </table>
+          <div style="background:#F6F4EE;border-radius:10px;padding:16px;line-height:1.65;white-space:pre-wrap">${esc(message)}</div>
+        </div>
+      `
+    });
+    return { sent: true };
+  } catch (e) {
+    console.error('[mail] Contact email failed:', e && e.message);
+    return { sent: false, reason: 'send-failed' };
+  }
+}
+
 export async function sendVerificationEmail(cfg, { to, name, url }) {
   if (!isMailConfigured(cfg)) {
     console.warn('[mail] SMTP is not configured. Verification URL for ' + to + ': ' + url);
