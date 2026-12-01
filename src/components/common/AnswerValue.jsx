@@ -1,6 +1,7 @@
 import { useApp } from '../../store/store.js';
 import { Icon } from '../../lib/icons.jsx';
 import { kb } from '../../lib/helpers.js';
+import { cloudinaryPdfPage, isImageFile, isPdfFile } from '../../lib/files.js';
 
 export default function AnswerValue({ fd, v }) {
   const app = useApp();
@@ -16,22 +17,24 @@ export default function AnswerValue({ fd, v }) {
       />
     );
   if (fd.type === 'file' && typeof v === 'object') {
-    const isPdf = v.format === 'pdf' || /\.pdf($|\?)/i.test(v.name || '');
-    const isImage = !isPdf && (v.resourceType === 'image' || /\.(png|jpe?g|gif|webp|avif|svg)($|\?)/i.test(v.name || ''));
+    const isPdf = isPdfFile(v);
+    const isImage = isImageFile(v);
+    const thumb = isPdf ? cloudinaryPdfPage(v.url, 1) : isImage ? v.url : '';
     const open = () => {
       if (!v.url) return;
       app.openModal('file', {
         url: v.url,
         name: v.name,
         format: v.format,
-        resourceType: v.resourceType
+        resourceType: v.resourceType,
+        pages: v.pages
       });
     };
     return (
       <div className="file-answer">
         <button type="button" className="file-thumb" onClick={open} disabled={!v.url}>
-          {isImage && v.url ? (
-            <img src={v.url} alt={v.name || 'Submitted image'} />
+          {thumb ? (
+            <img src={thumb} alt={v.name || 'Submitted file'} />
           ) : (
             <span className="file-icon">
               <Icon name={isPdf ? 'doc' : 'upl'} size={18} />

@@ -72,6 +72,7 @@ export async function uploadToCloudinary(cfg, { dataUrl, name, folder }) {
   form.append('timestamp', String(timestamp));
   form.append('folder', targetFolder);
   form.append('signature', sign(signedParams, cfg.apiSecret));
+  if (mime === 'application/pdf') form.append('pages', 'true');
   form.append('file', new Blob([buffer], { type: mime }), filename);
 
   let res, json;
@@ -98,6 +99,7 @@ export async function uploadToCloudinary(cfg, { dataUrl, name, folder }) {
     format: json.format || '',
     width: json.width || 0,
     height: json.height || 0,
+    pages: json.pages || 0,
     folder: targetFolder
   };
 }

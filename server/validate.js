@@ -174,7 +174,8 @@ export function validateAnswers(fields, raw) {
         ...(typeof v.resourceType === 'string' ? { resourceType: str(v.resourceType, 20) } : {}),
         ...(typeof v.format === 'string' ? { format: str(v.format, 20) } : {}),
         ...(Number.isFinite(v.width) ? { width: v.width } : {}),
-        ...(Number.isFinite(v.height) ? { height: v.height } : {})
+        ...(Number.isFinite(v.height) ? { height: v.height } : {}),
+        ...(Number.isFinite(v.pages) ? { pages: v.pages } : {})
       };
     } else {
       out[fd.id] = v;

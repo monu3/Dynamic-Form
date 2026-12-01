@@ -56,6 +56,7 @@ function readVal(fd, val) {
       if (val.format) out.format = val.format;
       if (val.width) out.width = val.width;
       if (val.height) out.height = val.height;
+      if (val.pages) out.pages = val.pages;
       return out;
     }
     case 'address': {
