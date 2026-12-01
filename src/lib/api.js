@@ -30,6 +30,9 @@ export const API = {
   resendVerification(email) {
     return API.req('POST', '/api/auth/resend-verification', { email });
   },
+  sendContact(payload) {
+    return API.req('POST', '/api/contact', payload);
+  },
   uploadDataUrl(dataUrl, name, formId) {
     return API.req('POST', '/api/uploads', { dataUrl, name, formId });
   },

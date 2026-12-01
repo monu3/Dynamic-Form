@@ -42,22 +42,16 @@ React Router drives the app with real browser URLs:
 cp .env.example .env          # then edit DATABASE_URL (use a NEW database name) and JWT_SECRET
 npm install
 npx prisma migrate dev --name init   # creates the database + tables
-npm run db:seed                      # the demo accounts / forms / responses
+npm run db:seed                      # production-safe seed: only the superuser
+npm run db:seed:demo                 # optional: demo accounts / forms / responses
 npm run dev                          # web on :3000, API on :4000
 ```
 
-Open http://localhost:3000 and sign in with one of the demo logins (shown on the login screen):
+Open http://localhost:3000. The superuser email and password come from `SUPER_EMAIL` and
+`SUPER_PASSWORD` in `.env`. New admins register from the landing page and verify their email.
 
-| Role | Email | Password |
-|---|---|---|
-| Superuser | super@fomo.app | super123 |
-| Admin (Pro) | avery@studio.co | demo123 |
-| Admin (Starter) | noah@coastal.io | demo123 |
-| Admin (Scale) | mira@loop.agency | demo123 |
-| Admin (suspended) | leo@bright.co | demo123 |
-
-Public form links look like `http://localhost:3000/f/fw8a2` (add `?src=qr` to record the response as a QR scan —
-the QR code in the Share dialog already does this).
+Public form links look like `http://localhost:3000/<organization>/<form>` (add `?src=qr` to record
+the response as a QR scan — the QR code in the Share dialog already does this).
 
 ## Run it (production, single process)
 
@@ -65,6 +59,7 @@ the QR code in the Share dialog already does this).
 npm run build
 npx prisma migrate deploy
 npm run db:seed:minimal            # creates only the superuser from SUPER_* in .env
+npm run db:clean-demo              # removes seeded demo admins if this DB ever had them
 NODE_ENV=production JWT_SECRET=$(openssl rand -hex 32) npm start
 ```
 

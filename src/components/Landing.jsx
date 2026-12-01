@@ -1,189 +1,319 @@
+import { useState } from 'react';
 import { useApp } from '../store/store.js';
 import { PLANS, money } from '../lib/plans.js';
-import { TEMPLATES } from '../lib/templates.js';
 import { Icon, Logo } from '../lib/icons.jsx';
 
-const FEATURES = [
-  ['bolt', 'Publish in minutes', 'Drag fields, pick a template, share the link. No code and no setup call.'],
-  ['lock', 'Files and signatures', 'Uploads go to Cloudinary from the server, so credentials never reach the browser.'],
-  ['qr', 'Link or QR delivery', 'Every form gets a clean /organization/form URL plus a QR code for print.'],
-  ['pulse', 'Responses you can use', 'Live counts, per-field answers, CSV export and a searchable response drawer.'],
-  ['pin', 'Built for Nepal', 'NPR pricing, eSewa checkout, Nepali phone fields and organization URLs.'],
-  ['users', 'Roles that fit', 'Admins run their own workspace; the superuser control room handles accounts and audit.']
+const TOOLS = [
+  {
+    id: 'builder',
+    icon: 'doc',
+    label: 'Form Builder',
+    kicker: 'Design, publish and share in minutes.',
+    title: 'Customer Feedback',
+    desc: 'Tell us how we did. One minute, no account needed.',
+    fields: ['How was your experience?', 'What should we improve first?', 'Anything else on your mind?']
+  },
+  {
+    id: 'files',
+    icon: 'upl',
+    label: 'File Uploads',
+    kicker: 'Collect images, PDFs and documents securely.',
+    title: 'Job Application',
+    desc: 'Send us your CV and portfolio. We review every application.',
+    fields: ['Full name', 'Email address', 'Upload CV / Resume', 'Portfolio link']
+  },
+  {
+    id: 'responses',
+    icon: 'inbox',
+    label: 'Responses',
+    kicker: 'Every answer in one searchable inbox.',
+    title: 'Feedback Inbox',
+    desc: 'Responses arrive in real time with files attached.',
+    fields: ['Rating — 5 stars', 'Design · Speed · Support', 'File upload · sample.pdf', 'Export CSV or JSON']
+  },
+  {
+    id: 'templates',
+    icon: 'grid',
+    label: 'Templates',
+    kicker: 'Start from a ready-made form, not a blank page.',
+    title: 'Event RSVP',
+    desc: 'Collect attendance, guests and meal preferences.',
+    fields: ['Full name', 'Will you attend?', 'Number of guests', 'Meal preference']
+  },
+  {
+    id: 'qr',
+    icon: 'qr',
+    label: 'QR Delivery',
+    kicker: 'Print it, share it, scan it.',
+    title: 'Workshop Registration',
+    desc: 'Scan the QR code to reserve your seat.',
+    fields: ['Full name', 'Email', 'Ticket type', 'Dietary needs']
+  },
+  {
+    id: 'billing',
+    icon: 'card',
+    label: 'eSewa Billing',
+    kicker: 'NPR plans with eSewa checkout.',
+    title: 'Pro Workspace',
+    desc: 'Upgrade when your forms start working harder.',
+    fields: ['25 forms', '2,000 responses / month', 'Custom banner & layout', 'Rs 499 / month']
+  }
+];
+
+const AUDIENCE = [
+  {
+    title: 'Teams & Organizations',
+    copy: 'Replace scattered Google Forms, spreadsheets and email threads with one workspace your whole team can use.',
+    icon: 'users',
+    tone: 'green',
+    big: true
+  },
+  {
+    title: 'NGOs & Event Organizers',
+    copy: 'Registration, RSVP, volunteer sign-ups and documents — collected in one place, ready to export.',
+    icon: 'pin',
+    tone: 'blue'
+  },
+  {
+    title: 'Agencies & Freelancers',
+    copy: 'Client intake, job applications and approvals under your own branded public URL.',
+    icon: 'pen',
+    tone: 'orange'
+  }
+];
+
+const SHOWCASE = [
+  { name: 'Event RSVP', accent: '#8fe6a9', tag: 'Registration' },
+  { name: 'Job Application', accent: '#89a8ff', tag: 'Hiring' },
+  { name: 'Customer Feedback', accent: '#ffb27d', tag: 'Survey' },
+  { name: 'Workshop Sign-up', accent: '#c7a6ff', tag: 'Events' },
+  { name: 'Booking / Order', accent: '#ffd36e', tag: 'Orders' }
 ];
 
 export default function Landing() {
   const app = useApp();
+  const [tool, setTool] = useState(TOOLS[0]);
   const start = () => app.openAuth('register');
   const signIn = () => app.openAuth('login');
 
   return (
-    <div className="landing">
-      <nav className="land-nav">
-        <button className="land-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+    <div className="fl">
+      <nav className="fl-nav">
+        <button className="fl-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <Logo />
           <span>FOMO</span>
         </button>
-        <div className="land-links">
-          <a href="#features">Features</a>
-          <a href="#templates">Templates</a>
+        <div className="fl-links">
+          <a href="#product">Product</a>
+          <a href="#people">Who it's for</a>
+          <a href="#made">Examples</a>
           <a href="#pricing">Pricing</a>
+          <button onClick={() => app.go('contact')}>Contact</button>
         </div>
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn btn-ghost" onClick={signIn}>Sign in</button>
-          <button className="btn btn-dark" onClick={start}>Start free</button>
+        <div className="fl-nav-actions">
+          <button className="fl-linkbtn" onClick={signIn}>Log in</button>
+          <button className="fl-linkbtn fl-hide-sm" onClick={() => app.go('contact')}>Talk to us</button>
+          <button className="fl-btn fl-btn-green" onClick={start}>Get started</button>
+          <span className="fl-lang">EN</span>
         </div>
       </nav>
 
-      <header className="land-hero">
-        <div className="land-hero-copy">
-          <div className="eyebrow">FORM STUDIO FOR NEPAL</div>
-          <h1 className="land-h1">
-            Forms that look like
-            <br />
-            <em>your organization.</em>
-          </h1>
-          <p className="land-sub">
-            Build registration forms, feedback surveys and job applications, then share them at
-            <span className="mono"> /your-organization/form-name</span>. Paid plans start at Rs 499
-            and checkout with eSewa.
-          </p>
-          <div className="row" style={{ gap: 10, marginTop: 24, flexWrap: 'wrap' }}>
-            <button className="btn btn-dark" style={{ padding: '13px 20px', fontSize: 15 }} onClick={start}>
-              Create your workspace <Icon name="chev" size={15} />
-            </button>
-            <button className="btn" style={{ padding: '13px 20px', fontSize: 15 }} onClick={signIn}>
-              See a live demo
-            </button>
-          </div>
-          <div className="land-trust">
-            <span><Icon name="check" size={13} /> Free starter plan</span>
-            <span><Icon name="check" size={13} /> eSewa payments</span>
-            <span><Icon name="check" size={13} /> No card needed</span>
-          </div>
-        </div>
+      <header className="fl-hero">
+        <div className="fl-orb fl-orb-1"><Icon name="doc" size={34} /></div>
+        <div className="fl-orb fl-orb-2"><Icon name="upl" size={32} /></div>
+        <div className="fl-orb fl-orb-3"><Icon name="qr" size={30} /></div>
+        <div className="fl-orb fl-orb-4"><Icon name="inbox" size={30} /></div>
+        <div className="fl-orb fl-orb-5"><Icon name="card" size={30} /></div>
 
-        <div className="land-hero-card">
-          <div className="land-form-top">
-            <span className="mono">/coastal-studio/event-rsvp</span>
-            <span className="bdg bdg-live">Collecting</span>
+        <div className="fl-hero-inner">
+          <span className="fl-badge"><i /> FREE STARTER PLAN</span>
+          <h1>
+            Your form and response
+            <br />
+            powerhouse.
+          </h1>
+          <p className="fl-hero-sub">
+            Build forms, collect files and signatures, and turn every response into action —
+            with the help of your own branded public URL.
+          </p>
+          <div className="fl-tool-pill">
+            <b>{tool.label}</b>
+            <span>{tool.kicker}</span>
           </div>
-          <div className="land-form-body">
-            <div className="eyebrow">COASTAL RUN · OCT 12</div>
-            <h3 className="disph" style={{ fontSize: 26, margin: '5px 0 4px' }}>Event RSVP</h3>
-            <p className="hint">Tell us if you can make it. One minute, no account needed.</p>
-            <div className="land-mini-field">
-              <span className="lbl">Full name</span>
-              <div className="land-mini-input">Sita Sharma</div>
-            </div>
-            <div className="land-mini-field">
-              <span className="lbl">Will you attend?</span>
-              <div className="row" style={{ gap: 6 }}>
-                <span className="land-pill on">Yes</span>
-                <span className="land-pill">No</span>
-                <span className="land-pill">Maybe</span>
-              </div>
-            </div>
-            <div className="land-mini-field">
-              <span className="lbl">Number of guests</span>
-              <div className="land-mini-input">2</div>
-            </div>
-            <div className="land-mini-submit">Submit RSVP <Icon name="chev" size={13} /></div>
-          </div>
-          <div className="land-form-foot">
-            <Icon name="lock" size={11} /> SECURE FORM · FOMO
+          <div className="fl-hero-ctas">
+            <button className="fl-btn fl-btn-green fl-btn-lg" onClick={start}>Start free</button>
+            <a className="fl-btn fl-btn-outline fl-btn-lg" href="#product">See how it works ↓</a>
           </div>
         </div>
       </header>
 
-      <section id="features" className="land-section">
-        <div className="land-section-head">
-          <div className="eyebrow">WHY FOMO</div>
-          <h2 className="land-h2">Everything a small team needs. Nothing it does not.</h2>
+      <section id="product" className="fl-section">
+        <div className="fl-section-head">
+          <h2>Pick a tool. Watch it work.</h2>
+          <p>Six tools, one job. Switch between them to see how a single form moves from blank page to signed response.</p>
         </div>
-        <div className="land-grid-3">
-          {FEATURES.map(([icon, title, body]) => (
-            <div className="land-feature" key={title}>
-              <div className="land-icon"><Icon name={icon} size={19} /></div>
-              <div style={{ fontWeight: 800, margin: '10px 0 5px' }}>{title}</div>
-              <p className="hint" style={{ lineHeight: 1.55 }}>{body}</p>
-            </div>
+        <div className="fl-tabs">
+          {TOOLS.map((t) => (
+            <button
+              key={t.id}
+              className={'fl-tab' + (t.id === tool.id ? ' on' : '')}
+              onClick={() => setTool(t)}
+            >
+              <span><Icon name={t.icon} size={16} /></span>
+              {t.label}
+            </button>
           ))}
         </div>
-      </section>
-
-      <section id="templates" className="land-section land-soft">
-        <div className="land-section-head">
-          <div className="eyebrow">READY-MADE STARTERS</div>
-          <h2 className="land-h2">Start from a template, not a blank page.</h2>
-          <p className="hint" style={{ marginTop: 8 }}>Every template is editable and gets its own public URL.</p>
-        </div>
-        <div className="land-grid-3">
-          {TEMPLATES.map((t) => (
-            <div className="land-template" key={t.id}>
-              <span className="mono" style={{ fontSize: 9.5, letterSpacing: '.12em', color: t.accent }}>
-                {t.fields.length} FIELDS
-              </span>
-              <div style={{ fontWeight: 800, margin: '7px 0 4px' }}>{t.name}</div>
-              <p className="hint" style={{ lineHeight: 1.5, minHeight: 38 }}>{t.desc}</p>
-              <button className="btn btn-ghost sm" style={{ marginTop: 10 }} onClick={start}>
-                Use this template <Icon name="chev" size={12} />
-              </button>
+        <div className="fl-preview">
+          <div className="fl-preview-top">
+            <span className="fl-dots"><i /><i /><i /></span>
+            <span className="fl-url mono">form.monusiddhique.com.np / your-org / {tool.id}</span>
+            <span className="fl-live"><i /> LIVE</span>
+          </div>
+          <div className="fl-preview-body">
+            <div className="fl-preview-side">
+              <span className="fl-side-label">FIELDS</span>
+              {['Short text', 'Email', 'Dropdown', 'File upload', 'Signature', 'Rating'].map((x, i) => (
+                <div className={'fl-side-item' + (i === 2 ? ' on' : '')} key={x}>
+                  <i />
+                  {x}
+                  <b>+</b>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="pricing" className="land-section">
-        <div className="land-section-head">
-          <div className="eyebrow">NPR PRICING</div>
-          <h2 className="land-h2">Simple plans. Pay with eSewa.</h2>
-          <p className="hint" style={{ marginTop: 8 }}>Monthly, cancel by not renewing. Prices include the listed plan limits.</p>
-        </div>
-        <div className="land-grid-4">
-          {Object.entries(PLANS).map(([key, p]) => (
-            <div className={'land-price' + (key === 'pro' ? ' hot' : '')} key={key}>
-              {key === 'pro' ? <span className="bdg bdg-live" style={{ fontSize: 9 }}>POPULAR</span> : null}
-              <div className="mono" style={{ fontSize: 11, letterSpacing: '.1em', color: 'var(--mut)' }}>{p.name.toUpperCase()}</div>
-              <div className="land-amount">{money(p.price)}<small>{p.price ? '/mo' : ''}</small></div>
-              <div className="hint" style={{ minHeight: 34 }}>{p.blurb}</div>
-              <div className="land-price-lines">
-                <span>{p.forms >= 999999 ? 'Unlimited' : p.forms} forms</span>
-                <span>{p.resp.toLocaleString('en-NP')} responses / mo</span>
-                <span>{p.themes ? 'Custom banner & layout' : 'Basic fields'}</span>
-                <span>{p.qr ? 'QR delivery' : 'Link delivery'}</span>
+            <div className="fl-preview-form">
+              <div className="fl-form-banner" style={{ background: `linear-gradient(135deg, ${['#8fe6a9', '#89a8ff', '#ffb27d', '#c7a6ff', '#ffd36e', '#ff9a8b'][TOOLS.indexOf(tool) % 6]}, #0b0f0d 90%)` }}>
+                <span>FORM HEADER</span>
               </div>
-              <button className={'btn ' + (key === 'pro' ? 'btn-dark' : 'btn-ghost')} style={{ width: '100%', justifyContent: 'center' }} onClick={start}>
-                {p.price ? 'Choose ' + p.name : 'Start free'}
-              </button>
+              <div className="fl-form-body">
+                <h3>{tool.title}</h3>
+                <p>{tool.desc}</p>
+                <div className="fl-form-fields">
+                  {tool.fields.map((f, i) => (
+                    <div className="fl-field" key={f}>
+                      <span>{f}</span>
+                      <i className={i === 2 ? 'select' : ''}>{i === 2 ? 'Choose…' : ''}</i>
+                    </div>
+                  ))}
+                </div>
+                <div className="fl-form-submit">Submit response <Icon name="chev" size={13} /></div>
+              </div>
             </div>
+          </div>
+          <div className="fl-preview-foot">
+            <span>Files, signatures and documents detected automatically.</span>
+            <span>LEARN MORE →</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="people" className="fl-section">
+        <div className="fl-section-head">
+          <h2>Built for people who collect responses, not just send links.</h2>
+          <p>If your work involves registrations, applications, feedback or approvals, FOMO replaces four separate tools with one.</p>
+        </div>
+        <div className="fl-people">
+          {AUDIENCE.map((a) => (
+            <article className={'fl-person fl-tone-' + a.tone + (a.big ? ' fl-person-big' : '')} key={a.title}>
+              <div className="fl-person-glow" />
+              <Icon name={a.icon} size={a.big ? 46 : 34} />
+              <div>
+                <h3>{a.title}</h3>
+                <p>{a.copy}</p>
+              </div>
+            </article>
           ))}
         </div>
-        <p className="hint" style={{ textAlign: 'center', marginTop: 16 }}>
-          Paid plans renew for 30 days after each successful eSewa payment. No automatic card charge.
-        </p>
       </section>
 
-      <section className="land-cta">
-        <div>
-          <div className="eyebrow" style={{ color: 'rgba(255,255,255,.65)' }}>READY WHEN YOU ARE</div>
-          <h2 className="land-h2" style={{ color: '#fff', margin: '4px 0 8px' }}>Your next form takes a minute.</h2>
-          <p style={{ color: 'rgba(255,255,255,.72)', margin: 0 }}>Create a free workspace, pick a template, publish your link.</p>
+      <section id="made" className="fl-section">
+        <div className="fl-section-head">
+          <h2>Made with FOMO.</h2>
+          <p>Real forms, applications and feedback loops — every layout below comes straight out of the product.</p>
         </div>
-        <button className="btn" style={{ padding: '13px 20px', fontSize: 15 }} onClick={start}>
-          Start free <Icon name="chev" size={15} />
-        </button>
+        <div className="fl-gallery">
+          {SHOWCASE.map((s, i) => (
+            <article className={'fl-shot' + (i < 2 ? ' fl-shot-lg' : '')} key={s.name}>
+              <div className="fl-shot-card" style={{ '--shot': s.accent }}>
+                <div className="fl-shot-banner" />
+                <div className="fl-shot-body">
+                  <span className="fl-shot-tag">{s.tag}</span>
+                  <h3>{s.name}</h3>
+                  <div className="fl-shot-line" />
+                  <div className="fl-shot-line short" />
+                  <div className="fl-shot-input" />
+                  <div className="fl-shot-input short" />
+                  <div className="fl-shot-btn">Submit</div>
+                </div>
+              </div>
+              <span className="fl-shot-name">{s.name}</span>
+            </article>
+          ))}
+        </div>
       </section>
 
-      <footer className="land-footer">
-        <div className="row" style={{ gap: 9 }}>
-          <Logo />
-          <b>FOMO</b>
+      <section className="fl-proof">
+        <div className="fl-quote">
+          <p>“We replaced three tools with one workspace. Registration, files and follow-up now live in the same place.”</p>
+          <span>Operations lead · Kathmandu</span>
         </div>
-        <div className="hint">Made for teams in Nepal · support@fomo.app</div>
-        <div className="row" style={{ gap: 14 }}>
-          <button className="land-link" onClick={signIn}>Sign in</button>
-          <button className="land-link" onClick={start}>Create account</button>
+        <div className="fl-metrics">
+          <div><b>1 min</b><span>from blank form to live link</span></div>
+          <div><b>24</b><span>field types, files and signatures</span></div>
+        </div>
+      </section>
+
+      <section id="pricing" className="fl-final">
+        <div className="fl-final-card">
+          <h2>Start your first form today.</h2>
+          <p>Build on the free starter plan. Upgrade when your forms start working harder, with NPR pricing and eSewa checkout.</p>
+          <div className="fl-final-ctas">
+            <button className="fl-btn fl-btn-green fl-btn-lg" onClick={start}>Start free</button>
+            <button className="fl-btn fl-btn-outline fl-btn-lg" onClick={signIn}>Sign in</button>
+          </div>
+          <span className="fl-final-note">Free starter plan · No card needed · Your data stays yours</span>
+        </div>
+      </section>
+
+      <section className="fl-pricing-strip" id="pricing-cards">
+        {Object.entries(PLANS).map(([k, p]) => (
+          <div className={'fl-price-card' + (k === 'pro' ? ' hot' : '')} key={k}>
+            <span>{p.name}</span>
+            <b>{money(p.price)}{p.price ? <small>/mo</small> : null}</b>
+            <p>{p.blurb}</p>
+            <em>{p.forms >= 999999 ? 'Unlimited' : p.forms} forms · {p.resp.toLocaleString('en-NP')} responses</em>
+            <button className={'fl-btn ' + (k === 'pro' ? 'fl-btn-green' : 'fl-btn-outline')} onClick={start}>
+              {p.price ? 'Choose plan' : 'Start free'}
+            </button>
+          </div>
+        ))}
+      </section>
+
+      <footer id="contact" className="fl-footer">
+        <div className="fl-footer-brand">
+          <div className="fl-brand"><Logo /><span>FOMO</span></div>
+          <p>From blank form to signed response.</p>
+          <span className="fl-copy">© 2026 FOMO. All rights reserved.</span>
+        </div>
+        <div className="fl-footer-col">
+          <b>Product</b>
+          <a href="#product">Form builder</a>
+          <a href="#product">Templates</a>
+          <a href="#product">File uploads</a>
+          <a href="#product">QR delivery</a>
+        </div>
+        <div className="fl-footer-col">
+          <b>Company</b>
+          <a href="#pricing">Pricing</a>
+          <a href="#people">Who it's for</a>
+          <a href="#made">Examples</a>
+          <button onClick={() => app.go('contact')}>Contact</button>
+        </div>
+        <div className="fl-footer-col">
+          <b>Get started</b>
+          <button onClick={start}>Start free</button>
+          <button onClick={signIn}>Sign in</button>
+          <a href="mailto:support@fomo.app">support@fomo.app</a>
         </div>
       </footer>
     </div>
