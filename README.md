@@ -4,6 +4,22 @@ React (Vite) + Node/Express + PostgreSQL (Prisma). The UI is your `formwright.ht
 what's new is a real backend: server-side login, data in Postgres, plan limits enforced on the server,
 and public form pages at `/<organization>/<form>`.
 
+## Email verification
+
+New admin accounts are created unverified. Registration sends a 24-hour verification link through SMTP and login is blocked until the email is verified. Configure these in `.env`:
+
+```
+APP_URL=https://your-domain.com
+SMTP_HOST=...
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=...
+SMTP_PASS=...
+SMTP_FROM="FOMO <no-reply@your-domain.com>"
+```
+
+Without SMTP configuration, local development prints the verification URL and the register screen offers a dev-only verification link.
+
 ## URLs
 
 React Router drives the app with real browser URLs:

@@ -9,6 +9,8 @@ export default function Register({ onBack }) {
   const [terms, setTerms] = useState(null);
   const [showTerms, setShowTerms] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(null);
+  const [resending, setResending] = useState(false);
   const [form, setForm] = useState({
     orgName: '',
     orgSlug: '',
@@ -42,23 +44,80 @@ export default function Register({ onBack }) {
 
     setBusy(true);
     try {
-      await API.register({
+      const email = form.email.trim();
+      const result = await API.register({
         orgName: form.orgName.trim(),
         orgSlug,
         name: form.name.trim(),
-        email: form.email.trim(),
+        email,
         phone: form.phone.trim(),
         password: form.password,
         termsAccepted: true,
         termsVersion: terms ? terms.version : undefined
       });
-      await app.login(form.email.trim(), form.password);
-      app.toast('Account created — welcome to FOMO');
+      setSent({
+        email,
+        emailSent: result.emailSent,
+        devVerificationUrl: result.devVerificationUrl || ''
+      });
+      setBusy(false);
+      app.toast(result.emailSent ? 'Verification email sent' : 'Account created — verify your email');
     } catch (e) {
       app.toast(e.message || 'Could not create the account', 'err');
       setBusy(false);
     }
   };
+
+  const resend = async () => {
+    if (!sent || resending) return;
+    setResending(true);
+    try {
+      const result = await API.resendVerification(sent.email);
+      setSent((s) => ({ ...s, devVerificationUrl: result.devVerificationUrl || s.devVerificationUrl }));
+      app.toast('Verification email sent again');
+    } catch (e) {
+      app.toast(e.message || 'Could not resend the email', 'err');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  if (sent) {
+    return (
+      <div className="lg-auth">
+        <div style={{ textAlign: 'center', padding: '10px 0 4px' }}>
+          <div className="stamp stampd">CHECK YOUR EMAIL</div>
+          <h2 className="disp" style={{ fontSize: 24, margin: '20px 0 8px' }}>
+            Verify your account
+          </h2>
+          <p className="hint" style={{ lineHeight: 1.55 }}>
+            We sent a verification link to <b>{sent.email}</b>. Open it to activate your FOMO workspace.
+          </p>
+          {!sent.emailSent ? (
+            <p className="hint" style={{ marginTop: 12, color: 'var(--danger)' }}>
+              SMTP is not configured yet, so the email could not be delivered.
+            </p>
+          ) : null}
+          {sent.devVerificationUrl ? (
+            <a className="btn btn-dark" style={{ marginTop: 18, justifyContent: 'center' }} href={sent.devVerificationUrl}>
+              Open verification link (dev)
+            </a>
+          ) : null}
+          <button
+            className="btn btn-ghost"
+            style={{ width: '100%', justifyContent: 'center', marginTop: 10 }}
+            disabled={resending}
+            onClick={resend}
+          >
+            {resending ? 'Sending…' : 'Resend verification email'}
+          </button>
+          <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} onClick={onBack}>
+            Back to sign in
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="lg-auth">

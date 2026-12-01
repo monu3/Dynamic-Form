@@ -35,6 +35,15 @@ export function loadConfig(env = process.env) {
     cookieSecure: env.COOKIE_SECURE === 'true',
     trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) || 1 : false,
     defaultPassword: env.DEFAULT_PASSWORD || 'demo123',
+    appUrl: (env.APP_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+    smtp: {
+      host: env.SMTP_HOST || '',
+      port: Number(env.SMTP_PORT) || 587,
+      secure: env.SMTP_SECURE === 'true',
+      user: env.SMTP_USER || '',
+      pass: env.SMTP_PASS || '',
+      from: env.SMTP_FROM || env.SMTP_USER || 'FOMO <no-reply@fomo.app>'
+    },
     cloudinary: {
       cloudName: env.CLOUDINARY_CLOUD_NAME || '',
       apiKey: env.CLOUDINARY_API_KEY || '',

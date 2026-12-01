@@ -1,7 +1,9 @@
+import { useApp } from '../../store/store.js';
 import { Icon } from '../../lib/icons.jsx';
 import { kb } from '../../lib/helpers.js';
 
 export default function AnswerValue({ fd, v }) {
+  const app = useApp();
   if (v === '' || v == null || (Array.isArray(v) && !v.length)) return <span style={{ color: 'var(--line)' }}>—</span>;
   if (Array.isArray(v)) return <>{v.join(', ')}</>;
   if (fd.type === 'toggle') return <>{v === 'true' ? 'Yes' : 'No'}</>;
@@ -13,22 +15,45 @@ export default function AnswerValue({ fd, v }) {
         alt="signature"
       />
     );
-  if (fd.type === 'file' && typeof v === 'object')
+  if (fd.type === 'file' && typeof v === 'object') {
+    const isPdf = v.format === 'pdf' || /\.pdf($|\?)/i.test(v.name || '');
+    const isImage = !isPdf && (v.resourceType === 'image' || /\.(png|jpe?g|gif|webp|avif|svg)($|\?)/i.test(v.name || ''));
+    const open = () => {
+      if (!v.url) return;
+      app.openModal('file', {
+        url: v.url,
+        name: v.name,
+        format: v.format,
+        resourceType: v.resourceType
+      });
+    };
     return (
-      <span className="row" style={{ gap: 8, alignItems: 'center' }}>
-        {v.resourceType === 'image' && v.url ? (
-          <img src={v.url} alt="" style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: 5, border: '1px solid var(--line)' }} />
-        ) : (
-          <Icon name="upl" size={12} />
-        )}
+      <div className="file-answer">
+        <button type="button" className="file-thumb" onClick={open} disabled={!v.url}>
+          {isImage ? (
+            <img src={v.url} alt={v.name || 'Submitted image'} />
+          ) : (
+            <span className="file-icon">
+              <Icon name={isPdf ? 'doc' : 'upl'} size={18} />
+            </span>
+          )}
+        </button>
+        <div style={{ minWidth: 0 }}>
+          <button type="button" className="file-name" onClick={open} disabled={!v.url}>
+            {v.name}
+          </button>
+          <div className="mono" style={{ fontSize: 10.5, color: 'var(--mut)' }}>
+            {isPdf ? 'PDF' : isImage ? 'IMAGE' : 'DOCUMENT'} · {kb(v.size)}
+          </div>
+        </div>
         {v.url ? (
-          <a className="chip" href={v.url} target="_blank" rel="noreferrer">{v.name}</a>
-        ) : (
-          <span className="chip">{v.name}</span>
-        )}
-        <span className="mono" style={{ fontSize: 11, color: 'var(--mut)' }}>{kb(v.size)}</span>
-      </span>
+          <button type="button" className="btn btn-ghost sm" onClick={open}>
+            Preview
+          </button>
+        ) : null}
+      </div>
     );
+  }
   if (fd.type === 'address') return <>{[v.street, v.city, v.zip, v.country].filter(Boolean).join(', ')}</>;
   if (fd.type === 'slider')
     return (

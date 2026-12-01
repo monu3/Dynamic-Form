@@ -134,14 +134,14 @@ export default function Responses() {
       {rs.length ? (
         <div className="card" style={{ marginTop: 16, overflow: 'hidden' }}>
           <div style={{ overflowX: 'auto' }}>
-            <table className="tbl" style={{ minWidth: 700 }}>
+            <table className="tbl resp-table" style={{ minWidth: 700 }}>
               <thead>
                 <tr>
-                  <th>Submitted</th>
-                  {forms.length > 1 ? <th>Form</th> : null}
-                  <th>Source</th>
+                  <th className="col-date">Submitted</th>
+                  {forms.length > 1 ? <th className="col-form">Form</th> : null}
+                  <th className="col-source">Source</th>
                   <th>Answers</th>
-                  <th style={{ textAlign: 'right' }}>Detail</th>
+                  <th className="col-detail" style={{ textAlign: 'right' }}>Detail</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,11 +149,11 @@ export default function Responses() {
                   const f = state.db.forms.find((x) => x.id === r.formId);
                   return (
                     <tr key={r.id} style={{ cursor: 'pointer' }} onClick={() => app.openDrawer(r.id)}>
-                      <td className="mono" style={{ fontSize: 12 }}>
+                      <td className="mono col-date" style={{ fontSize: 12 }}>
                         {fmtD(r.ts)}
                       </td>
-                      {forms.length > 1 ? <td style={{ fontWeight: 600, fontSize: 13 }}>{f ? f.name : ''}</td> : null}
-                      <td>
+                      {forms.length > 1 ? <td className="col-form" style={{ fontWeight: 600, fontSize: 13 }}>{f ? f.name : ''}</td> : null}
+                      <td className="col-source">
                         {r.source === 'qr' ? (
                           <span className="chip mono" style={{ color: 'var(--acc)', borderColor: 'var(--acc)' }}>
                             QR
@@ -162,8 +162,8 @@ export default function Responses() {
                           <span className="chip mono">LINK</span>
                         )}
                       </td>
-                      <td style={{ fontSize: 13, color: 'var(--mut)', maxWidth: 320 }}>{snippet(r, f)}</td>
-                      <td style={{ textAlign: 'right' }}>
+                      <td className="col-answers" style={{ fontSize: 13, color: 'var(--mut)', maxWidth: 320 }}>{snippet(r, f)}</td>
+                      <td className="col-detail" style={{ textAlign: 'right' }}>
                         <span className="btn btn-ghost sm">
                           View <Icon name="chev" size={13} />
                         </span>

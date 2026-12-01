@@ -6,6 +6,7 @@ import UpgradeGate from './modals/UpgradeGate.jsx';
 import PlanRequestModal from './modals/PlanRequestModal.jsx';
 import AddAdminModal from './modals/AddAdminModal.jsx';
 import TemplatesModal from './modals/TemplatesModal.jsx';
+import FilePreviewModal from './modals/FilePreviewModal.jsx';
 
 function renderModal(current, close) {
   switch (current.type) {
@@ -21,6 +22,8 @@ function renderModal(current, close) {
       return <AddAdminModal close={close} />;
     case 'templates':
       return <TemplatesModal close={close} />;
+    case 'file':
+      return <FilePreviewModal props={current.props} close={close} />;
     default:
       return null;
   }
@@ -53,7 +56,7 @@ export default function ModalHost() {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="modal">{renderModal(current, close)}</div>
+      <div className={'modal' + (current.type === 'file' ? ' modal-wide' : '')}>{renderModal(current, close)}</div>
     </div>
   );
 }

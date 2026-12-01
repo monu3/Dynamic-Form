@@ -46,7 +46,7 @@ export default function Organization() {
         </div>
       </div>
 
-      <div className="card" style={{ padding: 22, marginTop: 18, display: 'grid', gridTemplateColumns: '1.15fr .85fr', gap: 24 }}>
+      <div className="card org-card" style={{ padding: 22, marginTop: 18, display: 'grid', gridTemplateColumns: '1.15fr .85fr', gap: 24 }}>
         <div>
           <div className="pf">
             <span className="lbl">Organization name</span>

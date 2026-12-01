@@ -21,6 +21,9 @@ model User {
   phone           String?
   termsVersion    String?
   termsAcceptedAt DateTime?
+  emailVerified   Boolean   @default(true)
+  verifyTokenHash String?
+  verifyExpiresAt DateTime?
   status          String    @default("active") // "active" | "suspended"
   hue             Int       @default(0)
   createdAt       DateTime  @default(now())

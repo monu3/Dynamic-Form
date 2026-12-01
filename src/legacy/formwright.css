@@ -389,3 +389,53 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   .fcard.split-layout .form-header-body{padding:24px 20px 0}
   .fcard.split-layout .fbody{padding:18px 20px 28px}
 }
+
+/* Submitted file previews */
+.file-answer{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.file-thumb{width:46px;height:46px;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.file-thumb img{width:100%;height:100%;object-fit:cover}
+.file-thumb:disabled{cursor:default}
+.file-icon{color:var(--mut)}
+.file-name{border:0;background:none;padding:0;font-size:12.5px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.file-name:hover{text-decoration:underline}
+.modal-wide{width:min(920px,94vw);max-width:94vw}
+@media(max-width:640px){
+  .modal-wide{width:96vw;max-width:96vw}
+  .file-name{max-width:150px}
+}
+
+/* Builder mobile overflow fixes */
+@media(max-width:1120px){
+  .bwrap{grid-template-columns:minmax(0,1fr);min-width:0}
+  .bwrap > *{min-width:0}
+  .canvas{width:100%;min-width:0}
+  .pal{overflow:hidden}
+  .pal-b{max-width:100%}
+}
+@media(max-width:640px){
+  .content{padding:12px 12px 48px}
+  .btop{gap:7px}
+  .btop .fname{font-size:18px;min-width:0;max-width:190px}
+  .canvas{padding:12px}
+  .canvas .form-header-banner{height:140px}
+  .canvas .form-header-body{padding:16px 14px 0}
+  .canvas .form-header-title{font-size:21px}
+  .canvas .fbody{padding:12px 14px 20px}
+  .ccard{padding:10px}
+  .ccard .fl{font-size:13px}
+  .canvas .ccard.half{display:flex;width:100%;margin-right:0}
+}
+
+/* Responses table on small screens */
+@media(max-width:640px){
+  .resp-table{min-width:0!important;width:100%;table-layout:fixed}
+  .resp-table .col-source,.resp-table .col-detail{display:none}
+  .resp-table th,.resp-table td{padding:11px 10px;font-size:12px}
+  .resp-table .col-date{width:82px}
+  .resp-table .col-form{width:92px}
+  .resp-table .col-answers{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+@media(max-width:700px){
+  .org-card{grid-template-columns:1fr!important;gap:18px!important}
+}
