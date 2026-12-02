@@ -3,6 +3,7 @@ import { useApp } from "../store/store.js";
 import { API } from "../lib/api.js";
 import { Icon, Logo } from "../lib/icons.jsx";
 import Register from "./Register.jsx";
+import PasswordInput from "./common/PasswordInput.jsx";
 
 const CHIPS = [
   ["date field", "92px", "6%", -4, 0],
@@ -227,10 +228,8 @@ export default function Login() {
               <label className="lbl">
                 Password <span className="req">*</span>
               </label>
-              <input
-                className="inp"
+              <PasswordInput
                 id="lgPass"
-                type="password"
                 placeholder="••••••••"
                 autoComplete="current-password"
                 required

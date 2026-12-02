@@ -3,6 +3,7 @@ import { useApp } from "../store/store.js";
 import { API } from "../lib/api.js";
 import { slugify } from "../lib/slug.js";
 import { Icon } from "../lib/icons.jsx";
+import PasswordInput from "./common/PasswordInput.jsx";
 
 export default function Register({ onBack }) {
   const app = useApp();
@@ -225,9 +226,7 @@ export default function Register({ onBack }) {
       <div className="row" style={{ gap: 10 }}>
         <div className="fld" style={{ flex: 1 }}>
           <label className="lbl">Password <span className="req">*</span></label>
-          <input
-            className="inp"
-            type="password"
+          <PasswordInput
             required
             autoComplete="new-password"
             value={form.password}
@@ -237,9 +236,7 @@ export default function Register({ onBack }) {
         </div>
         <div className="fld" style={{ flex: 1 }}>
           <label className="lbl">Confirm password <span className="req">*</span></label>
-          <input
-            className="inp"
-            type="password"
+          <PasswordInput
             required
             autoComplete="new-password"
             value={form.confirm}

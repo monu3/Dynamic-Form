@@ -3,6 +3,7 @@ import { API } from '../../lib/api.js';
 import { Icon, StarIcon } from '../../lib/icons.jsx';
 import { kb } from '../../lib/helpers.js';
 import SignaturePad from './SignaturePad.jsx';
+import PasswordInput from '../common/PasswordInput.jsx';
 
 function phFor(t) {
   return { email: 'name@example.com', phone: '+1 555 010 2304', url: 'https://', search: 'Search…', number: '0' }[t] || '';
@@ -268,6 +269,16 @@ export default function FillField({ fd, value, onChange, error, shake, formId })
             {value || '#FF4E1F'}
           </span>
         </div>
+      );
+      break;
+    case 'password':
+      ctrl = (
+        <PasswordInput
+          name={fd.id}
+          placeholder={fd.ph || '••••••••'}
+          value={value ?? ''}
+          onChange={(e) => onChange(e.target.value)}
+        />
       );
       break;
     default: {

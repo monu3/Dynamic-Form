@@ -6,3 +6,4 @@ dist
 .env.docker
 .env.production
 .env.backend
+debug-report.txt
