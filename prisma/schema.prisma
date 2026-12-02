@@ -25,6 +25,8 @@ model User {
   mustChangePassword Boolean   @default(false)
   verifyTokenHash    String?
   verifyExpiresAt    DateTime?
+  resetTokenHash     String?
+  resetExpiresAt     DateTime?
   status             String    @default("active") // "active" | "suspended"
   hue                Int       @default(0)
   createdAt          DateTime  @default(now())

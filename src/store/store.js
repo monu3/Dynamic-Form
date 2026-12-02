@@ -43,6 +43,7 @@ function routeForView(v) {
   switch (v) {
     case 'landing': return '/';
     case 'contact': return '/contact';
+    case 'resetPassword': return '/reset-password';
     case 'login': return state.authMode === 'register' ? '/register' : '/login';
     case 'home': return '/app';
     case 'forms': return '/app/forms';
@@ -398,6 +399,11 @@ function syncRoute(pathname) {
   const orgForm = p.match(/^\/([A-Za-z0-9_-]+)\/([A-Za-z0-9_-]+)$/);
   if (orgForm && validSlug(orgForm[1])) {
     if (state.pubPath !== p || state.view !== 'fill') openPublicBySlug(orgForm[1], orgForm[2]);
+    return;
+  }
+
+  if (p === '/reset-password') {
+    if (state.view !== 'resetPassword') applyView('resetPassword');
     return;
   }
 

@@ -681,3 +681,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .pw-eye:hover,.pw-eye.on{color:var(--ink);background:rgba(25,26,30,.06)}
 .ct-form .pw-eye{color:#7e9486}
 .ct-form .pw-eye:hover{color:#fff;background:rgba(255,255,255,.06)}
+
+/* Responses search + pagination */
+.resp-search{min-width:240px}
+.resp-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1.5px solid var(--line);flex-wrap:wrap}
+.resp-pager>span{font:500 11px 'JetBrains Mono';color:var(--mut)}
+@media(max-width:640px){
+  .resp-search{width:100%;min-width:0}
+  .resp-pager{flex-direction:column;align-items:flex-start}
+}

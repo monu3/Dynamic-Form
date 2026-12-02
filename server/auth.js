@@ -6,7 +6,7 @@ import { HttpError, bad, str, EMAIL_RE, ah, rateLimit } from './util.js';
 import { serializeUser } from './serialize.js';
 import { slugify, validSlug } from './slug.js';
 import { TERMS_VERSION } from './terms.js';
-import { isMailConfigured, sendVerificationEmail } from './mailer.js';
+import { isMailConfigured, sendVerificationEmail, sendPasswordResetEmail } from './mailer.js';
 
 const DUMMY_HASH = bcrypt.hashSync('fomo-dummy', 10); // keeps login timing similar for unknown emails
 
@@ -150,6 +150,54 @@ export function authKit(prisma, cfg) {
     }
     // Always report success so this endpoint cannot be used to discover accounts.
     res.json({ ok: true, ...(devVerificationUrl ? { devVerificationUrl } : {}) });
+  }));
+
+  router.post('/forgot-password', rateLimit(5, 10 * 60_000), ah(async (req, res) => {
+    const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+    const user = email && EMAIL_RE.test(email)
+      ? await prisma.user.findUnique({ where: { email } })
+      : null;
+    let devResetUrl;
+    if (user) {
+      const token = randomBytes(32).toString('hex');
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          resetTokenHash: hashToken(token),
+          resetExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+        }
+      });
+      const url = cfg.appUrl + '/reset-password?token=' + encodeURIComponent(token);
+      await sendPasswordResetEmail(cfg, { to: user.email, name: user.name, url });
+      if (!cfg.prod) devResetUrl = url;
+    }
+    // Always report success to avoid revealing which emails have accounts.
+    res.json({ ok: true, ...(devResetUrl ? { devResetUrl } : {}) });
+  }));
+
+  router.post('/reset-password', rateLimit(10, 60_000), ah(async (req, res) => {
+    const b = req.body || {};
+    const token = String(b.token || '');
+    const password = String(b.password || '');
+    if (password.length < 8) throw bad('Password must be at least 8 characters');
+    const user = token
+      ? await prisma.user.findFirst({ where: { resetTokenHash: hashToken(token) } })
+      : null;
+    if (!user || !user.resetExpiresAt || user.resetExpiresAt.getTime() < Date.now()) {
+      throw new HttpError(400, 'This reset link is invalid or expired');
+    }
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash: await bcrypt.hash(password, 10),
+        resetTokenHash: null,
+        resetExpiresAt: null,
+        mustChangePassword: false,
+        emailVerified: true
+      }
+    });
+    await prisma.log.create({ data: { text: 'reset the account password by email link', actorId: user.id } });
+    res.json({ ok: true });
   }));
 
   router.post('/login', rateLimit(15, 60_000), ah(async (req, res) => {

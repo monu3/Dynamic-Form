@@ -32,6 +32,12 @@ export const API = {
   resendVerification(email) {
     return API.req('POST', '/api/auth/resend-verification', { email });
   },
+  forgotPassword(email) {
+    return API.req('POST', '/api/auth/forgot-password', { email });
+  },
+  resetPassword(token, password) {
+    return API.req('POST', '/api/auth/reset-password', { token, password });
+  },
   sendContact(payload) {
     return API.req('POST', '/api/contact', payload);
   },

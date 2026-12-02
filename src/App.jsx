@@ -5,6 +5,7 @@ import Login from './components/Login.jsx';
 import Landing from './components/Landing.jsx';
 import Contact from './components/Contact.jsx';
 import ForcePasswordChange from './components/ForcePasswordChange.jsx';
+import ResetPassword from './components/ResetPassword.jsx';
 import Shell from './components/Shell.jsx';
 import Suspended from './components/Suspended.jsx';
 import Drawer from './components/Drawer.jsx';
@@ -78,7 +79,9 @@ export default function App() {
 
   let content = null;
   if (state.booted) {
-    if (state.user && state.user.mustChangePassword) {
+    if (state.view === 'resetPassword') {
+      content = <ResetPassword />;
+    } else if (state.user && state.user.mustChangePassword) {
       content = <ForcePasswordChange />;
     } else if (state.view === 'contact') {
       content = <Contact />;

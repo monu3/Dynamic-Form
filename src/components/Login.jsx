@@ -3,6 +3,7 @@ import { useApp } from "../store/store.js";
 import { API } from "../lib/api.js";
 import { Icon, Logo } from "../lib/icons.jsx";
 import Register from "./Register.jsx";
+import ForgotPassword from "./ForgotPassword.jsx";
 import PasswordInput from "./common/PasswordInput.jsx";
 
 const CHIPS = [
@@ -199,6 +200,13 @@ export default function Login() {
                 app.openAuth("login");
               }}
             />
+          ) : mode === "forgot" ? (
+            <ForgotPassword
+              onBack={() => {
+                setMode("login");
+                app.openAuth("login");
+              }}
+            />
           ) : (
           <div className="lg-auth">
             <div className="eyebrow">Workspace access</div>
@@ -239,6 +247,15 @@ export default function Login() {
                   if (e.key === "Enter") doLogin();
                 }}
               />
+            </div>
+            <div className="row" style={{ justifyContent: "flex-end", marginTop: 8 }}>
+              <button
+                type="button"
+                style={{ border: 0, background: "none", padding: 0, color: "var(--mut)", font: "600 12px inherit", cursor: "pointer" }}
+                onClick={() => setMode("forgot")}
+              >
+                Forgot password?
+              </button>
             </div>
             <button
               className="btn btn-dark"

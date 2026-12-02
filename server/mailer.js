@@ -49,6 +49,46 @@ export async function sendContactEmail(cfg, { name, email, subject, message }) {
   }
 }
 
+export async function sendPasswordResetEmail(cfg, { to, name, url }) {
+  if (!isMailConfigured(cfg)) {
+    console.warn('[mail] SMTP is not configured. Password reset URL for ' + to + ': ' + url);
+    return { sent: false, reason: 'not-configured' };
+  }
+  const transport = nodemailer.createTransport({
+    host: cfg.smtp.host,
+    port: cfg.smtp.port,
+    secure: cfg.smtp.secure,
+    auth: { user: cfg.smtp.user, pass: cfg.smtp.pass },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000
+  });
+  const safeName = esc(name || 'there');
+  try {
+    await transport.sendMail({
+      from: cfg.smtp.from,
+      to,
+      subject: 'Reset your FOMO password',
+      text: `Hi ${safeName},\n\nReset your FOMO password:\n${url}\n\nThis link expires in 60 minutes. If you did not request this, you can ignore this email.`,
+      html: `
+        <div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px;color:#191A1E">
+          <div style="font-weight:800;font-size:20px;letter-spacing:-.02em">FOMO</div>
+          <h2 style="margin:24px 0 8px;font-size:24px">Reset your password</h2>
+          <p style="color:#5C5F68;line-height:1.6">Hi ${safeName}, click below to set a new password for your FOMO account.</p>
+          <p style="margin:24px 0">
+            <a href="${url}" style="background:#191A1E;color:#fff;text-decoration:none;padding:13px 20px;border-radius:8px;font-weight:700;display:inline-block">Set new password</a>
+          </p>
+          <p style="color:#5C5F68;font-size:12px;line-height:1.6">This link expires in 60 minutes. If the button does not work, copy this URL:<br><span style="word-break:break-all">${url}</span></p>
+        </div>
+      `
+    });
+    console.log('[mail] Password reset email sent');
+    return { sent: true };
+  } catch (e) {
+    console.error('[mail] Password reset email failed:', e && e.message);
+    return { sent: false, reason: 'send-failed' };
+  }
+}
+
 export async function sendVerificationEmail(cfg, { to, name, url }) {
   if (!isMailConfigured(cfg)) {
     console.warn('[mail] SMTP is not configured. Verification URL for ' + to + ': ' + url);

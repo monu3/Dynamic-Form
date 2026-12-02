@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../../store/store.js';
 import { fmtD, dl } from '../../lib/helpers.js';
 import { Icon } from '../../lib/icons.jsx';
@@ -28,10 +28,26 @@ function flatVal(f, v) {
   return v;
 }
 
+function matchesSearch(r, f, query) {
+  if (!query) return true;
+  const parts = [f ? f.name : '', r.source, new Date(r.ts).toISOString()];
+  (f ? f.fields : []).forEach((fd) => {
+    if (['section', 'divider'].includes(fd.type)) return;
+    const v = r.data[fd.id];
+    if (v == null || v === '') return;
+    if (Array.isArray(v)) parts.push(v.join(' '));
+    else if (typeof v === 'object') parts.push(v.name || [v.street, v.city, v.zip, v.country].filter(Boolean).join(' '));
+    else parts.push(String(v));
+  });
+  return parts.join(' ').toLowerCase().includes(query);
+}
+
 export default function Responses() {
   const app = useApp();
   const { state } = app;
   const u = state.user;
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   useEffect(() => {
     app.refreshRemote();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -41,11 +57,15 @@ export default function Responses() {
     .filter((r) => forms.some((f) => f.id === r.formId))
     .sort((a, b) => b.ts - a.ts);
   const rs = state.respForm === 'all' ? rsAll : rsAll.filter((r) => r.formId === state.respForm);
+  const query = search.trim().toLowerCase();
+  const filtered = rs.filter((r) => matchesSearch(r, state.db.forms.find((x) => x.id === r.formId), query));
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageSafe = Math.min(page, totalPages);
+  const pageRows = filtered.slice((pageSafe - 1) * pageSize, pageSafe * pageSize);
 
   const exportData = (kind) => {
-    const rsx = state.db.responses
-      .filter((r) => forms.some((f) => f.id === r.formId) && (state.respForm === 'all' || r.formId === state.respForm))
-      .sort((a, b) => b.ts - a.ts);
+    const rsx = filtered;
     if (!rsx.length) {
       app.toast('Nothing to export yet', 'warn');
       return;
@@ -91,17 +111,30 @@ export default function Responses() {
       >
         <div>
           <div className="eyebrow">
-            Inbox · {rs.length} response{rs.length === 1 ? '' : 's'}
+            Inbox · {filtered.length} response{filtered.length === 1 ? '' : 's'}
           </div>
           <h1 className="disph">Responses</h1>
         </div>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <input
+            className="inp inp-sm resp-search"
+            type="search"
+            placeholder="Search responses…"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
           {forms.length ? (
             <select
               className="inp inp-sm"
               id="respSel"
               value={state.respForm}
-              onChange={(e) => app.setRespForm(e.target.value)}
+              onChange={(e) => {
+                app.setRespForm(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="all">All forms</option>
               {forms.map((f) => (
@@ -136,7 +169,7 @@ export default function Responses() {
         </div>
       </div>
 
-      {rs.length ? (
+      {filtered.length ? (
         <div className="card" style={{ marginTop: 16, overflow: 'hidden' }}>
           <div style={{ overflowX: 'auto' }}>
             <table className="tbl resp-table" style={{ minWidth: 700 }}>
@@ -150,7 +183,7 @@ export default function Responses() {
                 </tr>
               </thead>
               <tbody>
-                {rs.map((r) => {
+                {pageRows.map((r) => {
                   const f = state.db.forms.find((x) => x.id === r.formId);
                   return (
                     <tr key={r.id} style={{ cursor: 'pointer' }} onClick={() => app.openDrawer(r.id)}>
@@ -179,14 +212,32 @@ export default function Responses() {
               </tbody>
             </table>
           </div>
+          {filtered.length > pageSize ? (
+            <div className="resp-pager">
+              <span>
+                Showing {(pageSafe - 1) * pageSize + 1}–{Math.min(filtered.length, pageSafe * pageSize)} of {filtered.length}
+              </span>
+              <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                <button className="btn btn-ghost sm" disabled={pageSafe <= 1} onClick={() => setPage(pageSafe - 1)}>
+                  Previous
+                </button>
+                <span className="mono" style={{ fontSize: 11, color: 'var(--mut)' }}>
+                  Page {pageSafe} / {totalPages}
+                </span>
+                <button className="btn btn-ghost sm" disabled={pageSafe >= totalPages} onClick={() => setPage(pageSafe + 1)}>
+                  Next
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="empty" style={{ marginTop: 18 }}>
           <div style={{ fontSize: 44 }}>
             <Icon name="inbox" size={44} />
           </div>
-          <div className="em">Inbox zero</div>
-          <p>Share a form link or QR — responses land here in real time.</p>
+          <div className="em">{query ? 'No matching responses' : 'Inbox zero'}</div>
+          <p>{query ? 'Try another search term or form filter.' : 'Share a form link or QR — responses land here in real time.'}</p>
         </div>
       )}
     </>
