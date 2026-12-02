@@ -2,7 +2,7 @@ import { id } from './helpers.js';
 
 /* ================= PLANS / FIELD TYPES ================= */
 export const PLANS = {
-  starter: { name: 'Starter', price: 0, forms: 3, resp: 50, qr: false, themes: false, api: false, blurb: 'Free to start' },
+  starter: { name: 'Starter', price: 0, forms: 3, resp: 50, qr: true, themes: false, api: false, blurb: 'Free to start' },
   pro: { name: 'Pro', price: 499, forms: 25, resp: 2000, qr: true, themes: true, api: false, blurb: 'For growing teams' },
   scale: { name: 'Scale', price: 999, forms: 999999, resp: 25000, qr: true, themes: true, api: true, blurb: 'For busy practices' },
   business: { name: 'Business', price: 2499, forms: 999999, resp: 100000, qr: true, themes: true, api: true, blurb: 'Unleashed' }

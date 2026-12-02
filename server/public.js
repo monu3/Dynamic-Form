@@ -4,9 +4,8 @@ import { HttpError, bad, ah, isId, rateLimit } from './util.js';
 import { validateAnswers } from './validate.js';
 import { serializeForm, serializeResponse } from './serialize.js';
 import { monthCount } from './data.js';
-import { sendSubmissionNotification } from './mailer.js';
 
-export function publicRouter(prisma, optionalAuth, cfg) {
+export function publicRouter(prisma, optionalAuth) {
   const r = Router();
 
   const byId = async (id) => {
@@ -78,11 +77,6 @@ export function publicRouter(prisma, optionalAuth, cfg) {
     await prisma.log.create({
       data: { text: 'a respondent submitted “' + form.name + '” ' + (source === 'qr' ? 'via QR' : 'via link'), actorId: owner.id }
     });
-    if (!isPreviewer) {
-      sendSubmissionNotification(cfg, { owner, form, fields, data, source }).catch((e) => {
-        console.error('[mail] Submission notification failed:', e && e.message);
-      });
-    }
     res.status(201).json({ response: serializeResponse(row) });
   };
 

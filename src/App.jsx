@@ -58,12 +58,19 @@ export default function App() {
       }
     };
     const onHide = () => app.flushOnHide();
+    const onVisible = () => {
+      if (!document.hidden) app.refreshRemote();
+    };
     addEventListener('keydown', onKey);
     addEventListener('pagehide', onHide);
-    const iv = setInterval(() => app.refreshRemote(), 20000);
+    addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    const iv = setInterval(() => app.refreshRemote(), 5000);
     return () => {
       removeEventListener('keydown', onKey);
       removeEventListener('pagehide', onHide);
+      removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
       clearInterval(iv);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

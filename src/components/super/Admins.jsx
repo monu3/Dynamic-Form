@@ -88,11 +88,32 @@ export default function Admins() {
                         <button
                           className="ibtn"
                           title={a.status === 'active' ? 'Suspend' : 'Reactivate'}
-                          onClick={() => app.toggleAdminStatus(a.id)}
+                          onClick={() => {
+                            const suspending = a.status === 'active';
+                            app.confirmBox(
+                              suspending ? 'Suspend account?' : 'Reactivate account?',
+                              suspending
+                                ? a.name + ' will lose access and their forms will stop collecting responses.'
+                                : a.name + ' will regain access to their workspace.',
+                              suspending ? 'Suspend' : 'Reactivate',
+                              () => app.toggleAdminStatus(a.id)
+                            );
+                          }}
                         >
                           {a.status === 'active' ? <Icon name="pause" size={15} /> : <Icon name="play" size={15} />}
                         </button>
-                        <button className="ibtn" title="Reset password" onClick={() => app.resetAdminPassword(a.id)}>
+                        <button
+                          className="ibtn"
+                          title="Reset password"
+                          onClick={() =>
+                            app.confirmBox(
+                              'Reset password?',
+                              a.name + ' will receive a temporary password and must set a new one on their next sign-in.',
+                              'Reset password',
+                              () => app.resetAdminPassword(a.id)
+                            )
+                          }
+                        >
                           <Icon name="key" size={15} />
                         </button>
                         <button

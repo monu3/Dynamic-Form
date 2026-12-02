@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useApp } from '../../store/store.js';
 import { fmtD, dl } from '../../lib/helpers.js';
 import { Icon } from '../../lib/icons.jsx';
@@ -31,6 +32,10 @@ export default function Responses() {
   const app = useApp();
   const { state } = app;
   const u = state.user;
+  useEffect(() => {
+    app.refreshRemote();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const forms = state.db.forms.filter((f) => f.ownerId === u.id);
   const rsAll = state.db.responses
     .filter((r) => forms.some((f) => f.id === r.formId))

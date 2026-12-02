@@ -638,6 +638,10 @@ function newForm() {
     openUpgradeGate();
     return;
   }
+  const emailField = newField('email');
+  emailField.label = 'Email (optional)';
+  emailField.required = false;
+  emailField.ph = 'you@example.com';
   const f = {
     id: 'fw' + id().slice(0, 6),
     ownerId: u.id,
@@ -649,7 +653,7 @@ function newForm() {
     collecting: false,
     createdAt: Date.now(),
     submitNote: '',
-    fields: [],
+    fields: [emailField],
     theme: {}
   };
   state.db.forms.unshift(f);
@@ -667,6 +671,14 @@ function newFormFromTemplate(t) {
     openUpgradeGate();
     return;
   }
+  const tplFields = (t.fields || []).map((fd) => ({ ...fd, id: id() }));
+  if (!tplFields.some((fd) => fd.type === 'email')) {
+    const emailField = newField('email');
+    emailField.label = 'Email (optional)';
+    emailField.required = false;
+    emailField.ph = 'you@example.com';
+    tplFields.push(emailField);
+  }
   const f = {
     id: 'fw' + id().slice(0, 6),
     ownerId: u.id,
@@ -678,7 +690,7 @@ function newFormFromTemplate(t) {
     collecting: false,
     createdAt: Date.now(),
     submitNote: t.submitNote || '',
-    fields: (t.fields || []).map((fd) => ({ ...fd, id: id() })),
+    fields: tplFields,
     theme: t.theme || {}
   };
   state.db.forms.unshift(f);
