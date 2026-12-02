@@ -5,3 +5,4 @@ dist
 *.log
 .env.docker
 .env.production
+.env.backend
