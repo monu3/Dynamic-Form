@@ -133,7 +133,18 @@ export default function Shell({ view, children }) {
               </div>
             </div>
             {sup ? <PlanBadge k="root" /> : <PlanBadge k={u.plan} />}
-            <button className="ibtn sm" title="Sign out" onClick={() => app.logout()}>
+            <button
+              className="ibtn sm"
+              title="Sign out"
+              onClick={() =>
+                app.confirmBox(
+                  'Sign out?',
+                  'You will need to sign in again to access your workspace.',
+                  'Sign out',
+                  () => app.logout()
+                )
+              }
+            >
               <Icon name="out" size={14} />
             </button>
           </div>

@@ -22,6 +22,7 @@ model User {
   termsVersion    String?
   termsAcceptedAt DateTime?
   emailVerified   Boolean   @default(true)
+  mustChangePassword Boolean @default(false)
   verifyTokenHash String?
   verifyExpiresAt DateTime?
   status          String    @default("active") // "active" | "suspended"

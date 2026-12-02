@@ -53,7 +53,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="fl ct-page">
+    <div className="fl-root ct-page">
       <nav className="fl-nav">
         <button className="fl-brand" onClick={() => app.go('landing')}>
           <Logo />

@@ -146,7 +146,7 @@ async function syncUsers(tx, actor, ops, cfg) {
     await tx.user.create({
       data: {
         id, role: 'admin', name, email, plan: c.plan, status: 'active', hue,
-        orgName: name, orgSlug,
+        orgName: name, orgSlug, mustChangePassword: true,
         passwordHash: await bcrypt.hash(cfg.defaultPassword, 10)
       }
     });
@@ -165,7 +165,10 @@ async function syncUsers(tx, actor, ops, cfg) {
       if (u.status !== 'active' && u.status !== 'suspended') throw bad('Invalid status');
       data.status = u.status;
     }
-    if (u.resetPassword) data.passwordHash = await bcrypt.hash(cfg.defaultPassword, 10);
+    if (u.resetPassword) {
+      data.passwordHash = await bcrypt.hash(cfg.defaultPassword, 10);
+      data.mustChangePassword = true;
+    }
     if (Object.keys(data).length) await tx.user.update({ where: { id: target.id }, data });
   }
 

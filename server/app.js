@@ -147,7 +147,7 @@ export function createApp(prisma, cfg, { distDir } = {}) {
     res.json({ ok: true });
   }));
   app.use('/api/auth', authRouter);
-  app.use('/api/public', publicRouter(prisma, optionalAuth));
+  app.use('/api/public', publicRouter(prisma, optionalAuth, cfg));
 
   app.get('/api/bootstrap', requireAuth, requireActive, ah(async (req, res) => {
     res.set('Cache-Control', 'no-store');

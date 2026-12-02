@@ -167,6 +167,21 @@ export function authKit(prisma, cfg) {
     res.json({ user: serializeUser(user) });
   }));
 
+  router.post('/change-password', requireAuth, rateLimit(10, 60_000), ah(async (req, res) => {
+    const b = req.body || {};
+    const current = String(b.currentPassword || '');
+    const next = String(b.newPassword || '');
+    if (next.length < 8) throw bad('New password must be at least 8 characters');
+    const ok = await bcrypt.compare(current, req.user.passwordHash);
+    if (!ok) throw new HttpError(401, 'Current password is incorrect');
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { passwordHash: await bcrypt.hash(next, 10), mustChangePassword: false }
+    });
+    await prisma.log.create({ data: { text: 'changed the account password', actorId: user.id } });
+    res.json({ user: serializeUser(user) });
+  }));
+
   router.post('/logout', (_req, res) => {
     res.clearCookie('token', { path: '/' });
     res.json({ ok: true });

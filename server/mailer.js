@@ -49,6 +49,68 @@ export async function sendContactEmail(cfg, { name, email, subject, message }) {
   }
 }
 
+function answerText(v) {
+  if (v == null || v === '') return '—';
+  if (Array.isArray(v)) return v.join(', ');
+  if (typeof v === 'object') {
+    if (v.name && (v.url || v.size)) return v.name + (v.url ? ' (file)' : '');
+    return [v.street, v.city, v.zip, v.country].filter(Boolean).join(', ') || '—';
+  }
+  return String(v);
+}
+
+export async function sendSubmissionNotification(cfg, { owner, form, fields, data, source }) {
+  if (!isMailConfigured(cfg) || !owner || !owner.email) return { sent: false, reason: 'not-configured' };
+  const rows = (fields || [])
+    .filter((f) => !['section', 'divider'].includes(f.type))
+    .map((f) => ({ label: f.label || f.type, value: answerText(data[f.id]) }));
+  const emailField = (fields || []).find((f) => f.type === 'email' && data[f.id]);
+  const nameField =
+    (fields || []).find((f) => f.type === 'text' && /name/i.test(f.label || '') && data[f.id]) ||
+    (fields || []).find((f) => f.type === 'text' && data[f.id]);
+  const respondentEmail = emailField ? String(data[emailField.id] || '') : '';
+  const respondentName = nameField ? String(data[nameField.id] || '') : '';
+
+  const transport = nodemailer.createTransport({
+    host: cfg.smtp.host,
+    port: cfg.smtp.port,
+    secure: cfg.smtp.secure,
+    auth: { user: cfg.smtp.user, pass: cfg.smtp.pass },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000
+  });
+  try {
+    await transport.sendMail({
+      from: cfg.smtp.from,
+      to: owner.email,
+      ...(respondentEmail ? { replyTo: respondentEmail } : {}),
+      subject: '[FOMO] New response — ' + form.name,
+      text:
+        `New response for ${form.name}\n` +
+        (respondentName ? `Name: ${respondentName}\n` : '') +
+        (respondentEmail ? `Email: ${respondentEmail}\n` : '') +
+        `Source: ${source}\n\n` +
+        rows.map((r) => `${r.label}: ${r.value}`).join('\n') +
+        `\n\nOpen the dashboard to review the full response.`,
+      html: `
+        <div style="font-family:Inter,Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;color:#191A1E">
+          <div style="font-weight:800;font-size:18px;margin-bottom:18px">FOMO</div>
+          <h2 style="margin:0 0 6px">New response</h2>
+          <p style="color:#5C5F68;margin:0 0 18px">${esc(form.name)} · ${esc(source === 'qr' ? 'QR scan' : 'link')}</p>
+          ${respondentName || respondentEmail ? `<p style="margin:0 0 16px"><b>${esc(respondentName || 'Respondent')}</b>${respondentEmail ? ` · ${esc(respondentEmail)}` : ''}</p>` : ''}
+          <table style="width:100%;border-collapse:collapse">
+            ${rows.slice(0, 40).map((r) => `<tr><td style="padding:7px 0;color:#5C5F68;vertical-align:top;width:38%">${esc(r.label)}</td><td style="padding:7px 0;font-weight:600">${esc(r.value)}</td></tr>`).join('')}
+          </table>
+        </div>
+      `
+    });
+    return { sent: true };
+  } catch (e) {
+    console.error('[mail] Submission notification failed:', e && e.message);
+    return { sent: false, reason: 'send-failed' };
+  }
+}
+
 export async function sendVerificationEmail(cfg, { to, name, url }) {
   if (!isMailConfigured(cfg)) {
     console.warn('[mail] SMTP is not configured. Verification URL for ' + to + ': ' + url);

@@ -4,6 +4,7 @@ import { useApp } from './store/store.js';
 import Login from './components/Login.jsx';
 import Landing from './components/Landing.jsx';
 import Contact from './components/Contact.jsx';
+import ForcePasswordChange from './components/ForcePasswordChange.jsx';
 import Shell from './components/Shell.jsx';
 import Suspended from './components/Suspended.jsx';
 import Drawer from './components/Drawer.jsx';
@@ -70,7 +71,9 @@ export default function App() {
 
   let content = null;
   if (state.booted) {
-    if (state.view === 'contact') {
+    if (state.user && state.user.mustChangePassword) {
+      content = <ForcePasswordChange />;
+    } else if (state.view === 'contact') {
       content = <Contact />;
     } else if (!state.user && state.view === 'landing') {
       content = <Landing />;

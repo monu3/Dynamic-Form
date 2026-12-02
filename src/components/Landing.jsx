@@ -97,7 +97,7 @@ export default function Landing() {
   const signIn = () => app.openAuth('login');
 
   return (
-    <div className="fl">
+    <div className="fl-root">
       <nav className="fl-nav">
         <button className="fl-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <Logo />
