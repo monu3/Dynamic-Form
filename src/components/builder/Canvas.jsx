@@ -8,7 +8,6 @@ import { themeClass } from '../../lib/presets.js';
 
 export default function Canvas({ form, readOnly }) {
   const app = useApp();
-  const owner = app.state.db.users.find((u) => u.id === form.ownerId) || app.state.user;
   const theme = form.theme || {};
   const cvRef = useRef(null);
   const [dz, setDz] = useState(false);
@@ -131,7 +130,7 @@ export default function Canvas({ form, readOnly }) {
       className={'canvas ' + themeClass(theme) + (dz ? ' dz' : '')}
       id="canvas"
       ref={cvRef}
-      style={{ borderTop: '6px solid ' + form.accent, '--acc': form.accent }}
+      style={{ '--acc': form.accent }}
       onDragOver={readOnly ? undefined : onDragOver}
       onDragLeave={readOnly ? undefined : onDragLeave}
       onDrop={readOnly ? undefined : onDrop}
@@ -141,15 +140,15 @@ export default function Canvas({ form, readOnly }) {
     >
       <FormHeader
         form={form}
-        owner={owner}
-        editable
+        editable={!readOnly}
         flush
-        onHeaderClick={() => {
+        onTitleClick={() => {
           app.clearSelection();
-          setTimeout(() => {
-            const el = document.querySelector('input[placeholder="Click to Edit Header"]');
-            if (el) { el.focus(); el.select(); }
-          }, 0);
+          const el = document.getElementById('formNameInput');
+          if (el) {
+            el.focus();
+            el.select();
+          }
         }}
       />
       {form.fields.length ? (

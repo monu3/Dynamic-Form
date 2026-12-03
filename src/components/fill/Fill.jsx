@@ -138,8 +138,6 @@ export default function Fill() {
 
   const owner = state.db.users.find((u) => u.id === f.ownerId) || {};
   const theme = f.theme || {};
-  const cardStyle =
-    theme.layout === 'wide' ? { maxWidth: 920 } : theme.layout === 'boxed' ? { maxWidth: 760 } : undefined;
   const thanksStyle = theme.thanksStyle || 'classic';
   const thanksTitle =
     theme.thanksTitle ||
@@ -233,8 +231,8 @@ export default function Fill() {
       </div>
 
       {notLive ? (
-        <div className="fcard" style={{ ...(cardStyle || {}), padding: 0, overflow: 'hidden' }}>
-          <FormHeader form={f} owner={owner} />
+        <div className="fcard" style={{ padding: 0, overflow: 'hidden' }}>
+          <FormHeader form={f} />
           <div className="fbody" style={{ textAlign: 'center', padding: '34px 30px 42px' }}>
             <div className="stamp">NOT LIVE YET</div>
             <p className="hint" style={{ marginTop: 18 }}>
@@ -245,9 +243,9 @@ export default function Fill() {
       ) : (
         <>
           <div
-            className={'fcard' + (theme.layout === 'split' && !submitted ? ' split-layout' : '')}
+            className="fcard"
             id="fcard"
-            style={{ ...(cardStyle || {}), padding: 0, overflow: 'hidden' }}
+            style={{ padding: 0, overflow: 'hidden' }}
           >
             {submitted ? (
               <div className={'fbody thanks thanks-' + thanksStyle} style={{ textAlign: 'center', padding: '40px 24px 24px' }}>
@@ -319,7 +317,7 @@ export default function Fill() {
               </div>
             ) : (
               <>
-                <FormHeader form={f} owner={owner} />
+                <FormHeader form={f} />
                 <div className="fbody">
                 <form id="fform" noValidate onSubmit={(e) => e.preventDefault()}>
                   <div className="ff-grid">

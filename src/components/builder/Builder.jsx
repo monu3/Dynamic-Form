@@ -18,10 +18,27 @@ export default function Builder() {
         </button>
         <input
           className="fname"
+          id="formNameInput"
           value={f.name}
           maxLength="60"
           onChange={(e) => app.setFormName(e.target.value)}
         />
+        {ro ? null : (
+          <button
+            className="ibtn sm"
+            title="Edit form title"
+            aria-label="Edit form title"
+            onClick={() => {
+              const el = document.getElementById('formNameInput');
+              if (el) {
+                el.focus();
+                el.select();
+              }
+            }}
+          >
+            <Icon name="pen" size={13} />
+          </button>
+        )}
         <span className="mono" style={{ fontSize: 10.5, color: 'var(--mut)' }}>
           {f.fields.length} FIELDS · {f.id.toUpperCase()}
         </span>

@@ -1,42 +1,22 @@
-import { useState } from 'react';
 import { useApp } from '../../store/store.js';
-import { FT, THEMES, PLANS } from '../../lib/plans.js';
-import { API } from '../../lib/api.js';
-import { PRESETS, HEADER_STYLES, THANKS_TEMPLATES } from '../../lib/presets.js';
+import { FT } from '../../lib/plans.js';
+import { THANKS_TEMPLATES } from '../../lib/presets.js';
 import { Icon } from '../../lib/icons.jsx';
 
 export default function Props() {
   const app = useApp();
   const f = app.curForm();
   const sel = app.selF();
-  const [headerBusy, setHeaderBusy] = useState(false);
   if (!f) return null;
 
-  const plan = PLANS[app.state.user.plan || 'starter'];
   const theme = f.theme || {};
   const thanksStyle = theme.thanksStyle || 'classic';
-
-  const uploadHeader = async (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    setHeaderBusy(true);
-    try {
-      const { upload } = await API.upload(file, f.id);
-      app.setFormTheme({ headerImage: upload.url });
-      app.toast('Header image updated');
-    } catch (err) {
-      app.toast(err.message || 'Could not upload that image', 'err');
-    } finally {
-      setHeaderBusy(false);
-    }
-  };
 
   if (!sel) {
     return (
       <div className="props">
         <div className="props-h" id="propsH">
-          Form settings <span style={{ color: 'var(--mut)' }} />
+          Form settings
         </div>
         <div className="props-b" id="propsB">
           <div className="pf">
@@ -50,139 +30,8 @@ export default function Props() {
             />
           </div>
           <div className="pf">
-            <span className="lbl">Theme preset</span>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
-              {PRESETS.map((p) => (
-                <button
-                  type="button"
-                  key={p.id}
-                  className={'preset-card' + (theme.preset === p.id ? ' on' : '')}
-                  onClick={() => app.setPreset(p)}
-                >
-                  <i style={{ background: p.accent }} />
-                  <b>{p.name}</b>
-                  <small>{p.blurb}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="pf">
-            <span className="lbl">Header style</span>
-            <select
-              className="inp"
-              value={theme.headerStyle || 'solid'}
-              onChange={(e) => app.setFormTheme({ headerStyle: e.target.value })}
-            >
-              {HEADER_STYLES.map(([k, label]) => (
-                <option key={k} value={k}>{label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="row" style={{ gap: 8 }}>
-            <div className="pf" style={{ flex: 1 }}>
-              <span className="lbl">Surface</span>
-              <select className="inp" value={theme.surface || 'white'} onChange={(e) => app.setFormTheme({ surface: e.target.value })}>
-                <option value="white">White</option>
-                <option value="paper">Paper</option>
-                <option value="tint">Tint</option>
-              </select>
-            </div>
-            <div className="pf" style={{ flex: 1 }}>
-              <span className="lbl">Corners</span>
-              <select className="inp" value={theme.radius || 'soft'} onChange={(e) => app.setFormTheme({ radius: e.target.value })}>
-                <option value="sharp">Sharp</option>
-                <option value="soft">Soft</option>
-                <option value="round">Round</option>
-              </select>
-            </div>
-          </div>
-          <div className="row" style={{ gap: 8 }}>
-            <div className="pf" style={{ flex: 1 }}>
-              <span className="lbl">Shadow</span>
-              <select className="inp" value={theme.shadow || 'hard'} onChange={(e) => app.setFormTheme({ shadow: e.target.value })}>
-                <option value="flat">Flat</option>
-                <option value="soft">Soft</option>
-                <option value="hard">Hard</option>
-              </select>
-            </div>
-            <div className="pf" style={{ flex: 1 }}>
-              <span className="lbl">Density</span>
-              <select className="inp" value={theme.density || 'comfortable'} onChange={(e) => app.setFormTheme({ density: e.target.value })}>
-                <option value="compact">Compact</option>
-                <option value="comfortable">Comfortable</option>
-                <option value="spacious">Spacious</option>
-              </select>
-            </div>
-          </div>
-          <div className="pf">
-            <span className="lbl">Type pairing</span>
-            <select className="inp" value={theme.font || 'modern'} onChange={(e) => app.setFormTheme({ font: e.target.value })}>
-              <option value="modern">Modern sans</option>
-              <option value="editorial">Editorial serif</option>
-              <option value="mono">Mono accents</option>
-            </select>
-          </div>
-          <div className="pf">
-            <span className="lbl">Form header text</span>
-            <input
-              className="inp"
-              maxLength="120"
-              value={theme.headerText || ''}
-              placeholder="Click to Edit Header"
-              onChange={(e) => app.setFormTheme({ headerText: e.target.value })}
-            />
-          </div>
-          <div className="pf">
-            <span className="lbl">Form banner override</span>
-            {plan.themes ? (
-              <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                <label className="btn btn-ghost sm" style={{ cursor: 'pointer' }}>
-                  {headerBusy ? 'Uploading…' : theme.headerImage ? 'Replace image' : 'Upload image'}
-                  <input type="file" accept="image/*" hidden disabled={headerBusy} onChange={uploadHeader} />
-                </label>
-                {theme.headerImage ? (
-                  <button className="btn btn-ghost sm" onClick={() => app.setFormTheme({ headerImage: '' })}>
-                    Remove
-                  </button>
-                ) : null}
-              </div>
-            ) : (
-              <button className="btn btn-ghost sm" onClick={() => app.openUpgradeGate()}>
-                <Icon name="lock" size={13} /> Pro feature — upgrade
-              </button>
-            )}
-            <span className="hint" style={{ marginTop: 6 }}>Leave empty to use your organization banner.</span>
-          </div>
-          <div className="pf">
             <span className="lbl">Submit message</span>
             <input className="inp" value={f.submitNote} onChange={(e) => app.updateFormProp('submitNote', e.target.value)} />
-          </div>
-          <div className="pf">
-            <span className="lbl">Accent color</span>
-            <div className="row" style={{ gap: 8 }}>
-              {THEMES.map((t) => (
-                <span
-                  key={t}
-                  className={'swatch ' + (f.accent === t ? 'on' : '')}
-                  style={{ background: t }}
-                  onClick={() => app.setAccent(t)}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="pf">
-            <span className="lbl">Form layout</span>
-            <select
-              className="inp"
-              value={theme.layout || 'card'}
-              disabled={!plan.themes}
-              onChange={(e) => app.setFormTheme({ layout: e.target.value })}
-            >
-              <option value="card">Card</option>
-              <option value="wide">Wide</option>
-              <option value="boxed">Boxed</option>
-              <option value="split">Split intro + fields</option>
-            </select>
           </div>
           <div className="pf">
             <span className="lbl">Completion page</span>
