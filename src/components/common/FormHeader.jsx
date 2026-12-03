@@ -1,24 +1,26 @@
-export default function FormHeader({ form, owner, editable = false, flush = false, onHeaderClick }) {
-  const theme = form.theme || {};
-  const bannerImage = theme.headerImage || owner?.bannerImage || '';
-  const fallback = editable && !bannerImage ? 'Click to Edit Header' : '';
-  const headerText = theme.headerText || fallback;
+import { Icon } from '../../lib/icons.jsx';
 
+export default function FormHeader({ form, editable = false, flush = false, onTitleClick }) {
   return (
-    <div className="form-header" style={flush ? { margin: '-18px -18px 18px' } : undefined}>
-      <div
-        className={
-          "form-header-banner hs-" + (theme.headerStyle || "solid") +
-          (bannerImage ? " has-image" : "") +
-          (onHeaderClick ? " editable" : "")
-        }
-        onClick={onHeaderClick}
-      >
-        {bannerImage ? <img src={bannerImage} alt="" /> : null}
-        {headerText ? <span>{headerText}</span> : null}
-      </div>
+    <div className={'form-header' + (flush ? ' flush' : '')}>
       <div className="form-header-body">
-        <h2 className="form-header-title">{form.name}</h2>
+        <h2 className="form-header-title">
+          <span>{form.name}</span>
+          {editable ? (
+            <button
+              type="button"
+              className="form-title-edit"
+              title="Edit form title"
+              aria-label="Edit form title"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onTitleClick) onTitleClick();
+              }}
+            >
+              <Icon name="pen" size={15} />
+            </button>
+          ) : null}
+        </h2>
         {form.desc ? <p className="form-header-desc">{form.desc}</p> : null}
         <p className="form-header-req"><span>*</span>Indicates required question.</p>
       </div>

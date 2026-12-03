@@ -11,6 +11,7 @@ export const PLANS = {
 export const money = (n) => (n ? 'Rs ' + n.toLocaleString('en-NP') : 'Free');
 
 export const THEMES = ['#FF4E1F', '#2B50FF', '#0E8A5F', '#C77800'];
+export const DEFAULT_ACCENT = '#FF4E1F';
 
 export const FT = {
   text: { n: 'Short text', ic: 'lines', cat: 'basics', ph: 'e.g. Full name' },

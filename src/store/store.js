@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { API, EMPTY_DB } from '../lib/api.js';
-import { PLANS, THEMES, newField, monthKey } from '../lib/plans.js';
+import { PLANS, DEFAULT_ACCENT, newField, monthKey } from '../lib/plans.js';
 import { id } from '../lib/helpers.js';
 import { slugify, validSlug } from '../lib/slug.js';
 
@@ -654,7 +654,7 @@ function newForm() {
     name: 'Untitled form',
     slug: 'untitled-form',
     desc: '',
-    accent: THEMES[n % THEMES.length],
+    accent: DEFAULT_ACCENT,
     published: false,
     collecting: false,
     createdAt: Date.now(),
@@ -691,7 +691,7 @@ function newFormFromTemplate(t) {
     name: t.name,
     slug: slugify(t.name) || 'form',
     desc: t.desc || '',
-    accent: t.accent || THEMES[n % THEMES.length],
+    accent: t.accent || DEFAULT_ACCENT,
     published: false,
     collecting: false,
     createdAt: Date.now(),
@@ -784,24 +784,6 @@ function setFormTheme(patch) {
   const f = curForm();
   if (!f) return;
   f.theme = { ...(f.theme || {}), ...patch };
-  save();
-  emit();
-}
-
-function setPreset(preset) {
-  const f = curForm();
-  if (!f || !preset) return;
-  f.accent = preset.accent;
-  f.theme = { ...(f.theme || {}), ...preset.theme, preset: preset.id };
-  save();
-  emit();
-  toast(preset.name + ' theme applied');
-}
-
-function setAccent(t) {
-  const f = curForm();
-  if (!f) return;
-  f.accent = t;
   save();
   emit();
 }
@@ -1172,8 +1154,6 @@ export const store = {
   setFormName,
   updateFormProp,
   setFormTheme,
-  setPreset,
-  setAccent,
   toggleBuilderPublish,
   togglePropsCollecting,
   selectField,
